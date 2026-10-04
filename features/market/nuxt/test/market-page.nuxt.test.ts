@@ -9,6 +9,7 @@ import {
   MarketBookDocument,
   MarketItemDocument,
   MarketProfilesDocument,
+  MarketMineralHistoryPairDocument,
 } from '../src/runtime/app/market-graphql'
 import { clearQueryCache } from '../../../../tests/support/clear-query-cache'
 
@@ -188,7 +189,14 @@ const mountDirectMarketPage = async (options: DirectMarketPageOptions = {}) => {
       // SAFETY: this intercepts the configured transport’s serialized generated documents and variables.
       const body = JSON.parse(String(init?.body)) as {
         query: string
-        variables: { profileId?: string; typeId?: string }
+        variables: {
+          profileId?: string
+          typeId?: string
+          firstTypeId?: string
+          secondTypeId?: string
+          from?: string
+          through?: string
+        }
       }
       if (body.query === MarketItemDocument.toString())
         return marketResponse({
@@ -221,6 +229,24 @@ const mountDirectMarketPage = async (options: DirectMarketPageOptions = {}) => {
           },
         })
       }
+      if (body.query === MarketMineralHistoryPairDocument.toString()) {
+        requests.push(`minerals:${body.variables.profileId}`)
+        const range = (typeId: string | undefined) => ({
+          profileId: body.variables.profileId,
+          profileRevision: '1',
+          regionId: '10000002',
+          typeId,
+          from: body.variables.from,
+          through: body.variables.through,
+          retainedEvidence: false,
+          source: null,
+          days: [],
+        })
+        return marketResponse({
+          first: range(body.variables.firstTypeId),
+          second: range(body.variables.secondTypeId),
+        })
+      }
       throw new Error('Unexpected Market operation')
     }
     return originalFetch(input, init)
@@ -230,6 +256,7 @@ const mountDirectMarketPage = async (options: DirectMarketPageOptions = {}) => {
   })
   const wrapper = await mountSuspended(Host, {
     route: options.route ?? '/market?typeId=35912',
+    attachTo: document.body,
     global: { stubs: { MarketCatalogueTree: true } },
   })
   mountedWrappers.push(wrapper)
@@ -408,4 +435,49 @@ test('creates a folder that opens in rename and moves items without select contr
     ?.trigger('click')
   await vi.waitFor(() => expect(wrapper.get('.market-quickbar-folder__count').text()).toBe('1'))
   expect(wrapper.find('[aria-label="Move Standup Generator to"]').exists()).toBe(false)
+})
+
+test('opens the Minerals tab by keyboard, loads it lazily and returns to the item browser', async () => {
+  const { wrapper, requests } = await mountDirectMarketPage({ profiles: publicProfiles })
+  await vi.waitFor(() => expect(wrapper.text()).toContain('Standup Generator'))
+  expect(requests.some((request) => request.startsWith('minerals:'))).toBe(false)
+  const tabs = wrapper
+    .get('[role="tablist"][aria-label="Market sections"]')
+    .findAll<HTMLButtonElement>('[role="tab"]')
+  expect(tabs.map((tab) => tab.text())).toEqual(['Items', 'Minerals'])
+  tabs[0]!.element.focus()
+  await tabs[0]!.trigger('keydown', { key: 'ArrowRight' })
+  await vi.waitFor(() => expect(tabs[1]!.attributes('aria-selected')).toBe('true'))
+  await vi.waitFor(() =>
+    expect(wrapper.find('select[aria-label="Mineral regional market"]').exists()).toBe(true),
+  )
+  const panelId = tabs[1]!.attributes('aria-controls')
+  const panel = wrapper.get(`[id="${panelId}"]`)
+  expect(panel.attributes('role')).toBe('tabpanel')
+  expect(panel.attributes('aria-labelledby')).toBe(tabs[1]!.attributes('id'))
+  await vi.waitFor(() => expect(panel.text()).toContain('No validated recorded mineral totals'))
+  const mineralRequests = requests.filter((request) => request.startsWith('minerals:')).length
+  await tabs[1]!.trigger('keydown', { key: 'ArrowLeft' })
+  await vi.waitFor(() => expect(tabs[0]!.attributes('aria-selected')).toBe('true'))
+  expect(wrapper.get('.market-catalogue-page__detail-heading h2').text()).toBe('Standup Generator')
+  expect(requests.filter((request) => request.startsWith('minerals:'))).toHaveLength(
+    mineralRequests,
+  )
+})
+
+test('a mineral direct link does not let a hidden PLEX item override its regional selection', async () => {
+  localStorage.setItem(lastViewedItemKey, '44992')
+  const { wrapper, requests } = await mountDirectMarketPage({
+    profiles: publicProfiles,
+    route: '/market?section=minerals&profileId=forge&typeId=44992',
+  })
+  await vi.waitFor(() => expect(wrapper.find('table').exists()).toBe(true))
+  expect(wrapper.get('select[aria-label="Mineral regional market"]').element).toHaveProperty(
+    'value',
+    'forge',
+  )
+  expect(requests.some((request) => request.startsWith('book:'))).toBe(false)
+  expect(requests.filter((request) => request.startsWith('minerals:'))).toEqual(
+    Array(4).fill('minerals:forge'),
+  )
 })

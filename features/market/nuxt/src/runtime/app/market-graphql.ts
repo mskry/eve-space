@@ -1,7 +1,7 @@
 import type { GraphQLDocument } from '@eve-space/platform-module-nuxt/runtime'
 export const marketGraphQLIdentity = [
   '4adf6b274e370cb4df593458ccadea3169cca63f019ac0755b070b8af87cab9a',
-  '1e9fc393a2127d14f2bc15fbb4dac646df04b84d6b6b1a1dfa9c679b10486423',
+  'fafe0ffb48cdfa50033a9e8c8c27191f64aa5fb68cacb3f4c76ff138acede2da',
 ] as const
 /** Internal type. DO NOT USE DIRECTLY. */
 type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
@@ -263,6 +263,65 @@ export type MarketHistoryQuery = {
         readonly volume: string
         readonly orderCount: string
       }>
+    } | null
+  } | null
+}
+
+export type MarketMineralHistoryFieldsFragment = {
+  readonly profileId: string
+  readonly profileRevision: string
+  readonly regionId: string
+  readonly typeId: string
+  readonly from: string
+  readonly through: string
+  readonly retainedEvidence: boolean
+  readonly source: {
+    readonly state: string
+    readonly validatedAt: string | null
+    readonly freshUntil: string | null
+  } | null
+  readonly days: ReadonlyArray<{ readonly date: string; readonly volume: string }>
+}
+
+export type MarketMineralHistoryPairQueryVariables = Exact<{
+  profileId: string
+  firstTypeId: string
+  secondTypeId: string
+  from: string
+  through: string
+}>
+
+export type MarketMineralHistoryPairQuery = {
+  readonly market: {
+    readonly first: {
+      readonly profileId: string
+      readonly profileRevision: string
+      readonly regionId: string
+      readonly typeId: string
+      readonly from: string
+      readonly through: string
+      readonly retainedEvidence: boolean
+      readonly source: {
+        readonly state: string
+        readonly validatedAt: string | null
+        readonly freshUntil: string | null
+      } | null
+      readonly days: ReadonlyArray<{ readonly date: string; readonly volume: string }>
+    } | null
+    readonly second: {
+      readonly profileId: string
+      readonly profileRevision: string
+      readonly regionId: string
+      readonly typeId: string
+      readonly from: string
+      readonly through: string
+      readonly retainedEvidence: boolean
+      readonly source: {
+        readonly state: string
+        readonly validatedAt: string | null
+        readonly freshUntil: string | null
+      } | null
+      readonly days: ReadonlyArray<{ readonly date: string; readonly volume: string }>
     } | null
   } | null
 }
@@ -558,6 +617,10 @@ export const MarketInitialOrdersDocument =
 export const MarketItemDocument =
   'query MarketItem($revision: String!, $typeId: EveId!) {\n  market {\n    catalogueType(revision: $revision, typeId: $typeId) {\n      revision\n      item {\n        id\n        groupId\n        name\n      }\n    }\n  }\n}' as string &
     GraphQLDocument<MarketItemQuery, MarketItemQueryVariables>
+// SAFETY: schema validation and code generation derive this document and its result/variables from the same operation.
+export const MarketMineralHistoryPairDocument =
+  'fragment MarketMineralHistoryFields on MarketIntelligenceHistoryRange {\n  profileId\n  profileRevision\n  regionId\n  typeId\n  from\n  through\n  retainedEvidence\n  source {\n    state\n    validatedAt\n    freshUntil\n  }\n  days {\n    date\n    volume\n  }\n}\n\nquery MarketMineralHistoryPair($profileId: UUID!, $firstTypeId: EveId!, $secondTypeId: EveId!, $from: UTCDate!, $through: UTCDate!) {\n  market {\n    first: historyRange(\n      profileId: $profileId\n      typeId: $firstTypeId\n      from: $from\n      through: $through\n    ) {\n      ...MarketMineralHistoryFields\n    }\n    second: historyRange(\n      profileId: $profileId\n      typeId: $secondTypeId\n      from: $from\n      through: $through\n    ) {\n      ...MarketMineralHistoryFields\n    }\n  }\n}' as string &
+    GraphQLDocument<MarketMineralHistoryPairQuery, MarketMineralHistoryPairQueryVariables>
 // SAFETY: schema validation and code generation derive this document and its result/variables from the same operation.
 export const MarketOrderContinuationDocument =
   'fragment MarketObservationFields on MarketObservation {\n  observationId\n  profileId\n  regionId\n  typeId\n  observedAt\n  validatedAt\n  freshUntil\n  expectedPages\n  totalBookOrders\n}\n\nfragment MarketOrderPageFields on MarketOrderPage {\n  observationId\n  profileRevision\n  observation {\n    ...MarketObservationFields\n  }\n  hasMore\n  nextCursor\n  labelsComplete\n  rows {\n    orderId\n    side\n    price\n    volumeRemain\n    locationId\n    solarSystemId\n    locationName\n    solarSystemSecurityStatus\n    issuedAt\n    durationDays\n    expiryAt\n    minimumVolume\n    range\n  }\n}\n\nquery MarketOrderContinuation($profileId: UUID!, $typeId: EveId!, $observationId: UUID!, $side: MarketOrderSide!, $after: String!) {\n  market {\n    orders(\n      profileId: $profileId\n      typeId: $typeId\n      observationId: $observationId\n      side: $side\n      first: 100\n      after: $after\n    ) {\n      ...MarketOrderPageFields\n    }\n  }\n}' as string &

@@ -142,6 +142,51 @@ query MarketHistory($profileId: UUID!, $typeId: EveId!) {
   }
 }
 
+fragment MarketMineralHistoryFields on MarketIntelligenceHistoryRange {
+  profileId
+  profileRevision
+  regionId
+  typeId
+  from
+  through
+  retainedEvidence
+  source {
+    state
+    validatedAt
+    freshUntil
+  }
+  days {
+    date
+    volume
+  }
+}
+query MarketMineralHistoryPair(
+  $profileId: UUID!
+  $firstTypeId: EveId!
+  $secondTypeId: EveId!
+  $from: UTCDate!
+  $through: UTCDate!
+) {
+  market {
+    first: historyRange(
+      profileId: $profileId
+      typeId: $firstTypeId
+      from: $from
+      through: $through
+    ) {
+      ...MarketMineralHistoryFields
+    }
+    second: historyRange(
+      profileId: $profileId
+      typeId: $secondTypeId
+      from: $from
+      through: $through
+    ) {
+      ...MarketMineralHistoryFields
+    }
+  }
+}
+
 fragment MarketIntelligenceGenerationFields on MarketIntelligenceGeneration {
   generationId
   profileRevision
