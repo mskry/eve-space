@@ -15,6 +15,7 @@ import {
 } from './intelligence-report.js'
 import { intelligenceQuantity } from './intelligence-representation.js'
 import { intelligenceMetricId } from './intelligence-query.js'
+import { marketWidgetRankedRow } from './widget-representation.js'
 
 const profile = { profileId: z.uuid() }
 const generation = z.strictObject(profile).extend({ generationId: z.uuid() })
@@ -121,6 +122,30 @@ export const readMarketIntelligencePageOperation = definePlatformPersistenceOper
   maximumInputBytes: 8192,
   maximumOutputBytes: platformPersistencePayloadMaximumBytes,
 })
+export const readMarketWidgetRankingPageOperation = definePlatformPersistenceOperation({
+  revision: readMarketIntelligencePageOperation.revision,
+  mode: readMarketIntelligencePageOperation.mode,
+  inputSchema: readMarketIntelligencePageOperation.inputSchema,
+  maximumInputBytes: readMarketIntelligencePageOperation.maximumInputBytes,
+  maximumOutputBytes: readMarketIntelligencePageOperation.maximumOutputBytes,
+  id: 'read-market-widget-ranking-page',
+  method: 'readMarketWidgetRankingPage',
+  outputSchema: z
+    .strictObject(readMarketIntelligencePageOperation.outputSchema.unwrap().shape)
+    .extend({
+      rows: z
+        .array(z.strictObject({ sortKey: z.string().max(322), row: marketWidgetRankedRow }))
+        .max(101),
+    })
+    .nullable(),
+})
+export type MarketWidgetRankingReads = PlatformPersistenceMethodsFor<
+  {
+    readonly 'read-market-widget-ranking-page': typeof readMarketWidgetRankingPageOperation
+  },
+  readonly ['read-market-widget-ranking-page']
+>
+
 export const readMarketIntelligenceItemOperation = definePlatformPersistenceOperation({
   id: 'read-market-intelligence-item',
   method: 'readMarketIntelligenceItem',

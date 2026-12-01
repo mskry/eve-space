@@ -5,6 +5,7 @@ import {
 } from '@eve-space/platform-module-server'
 import type { PlatformPersistenceOperationReference } from '@eve-space/platform-module-contract/persistence'
 import type postgres from 'postgres'
+import { createAuditedModuleRouteInvoker } from './module-configuration-write.js'
 import { sql } from '../db/client.js'
 import {
   createStandaloneModulePersistenceOperationInvoker,
@@ -86,10 +87,16 @@ export function createPlatformModuleRoutePersistence<
     moduleId,
     routeId,
   )(
-    createStandaloneModulePersistenceOperationInvoker(
+    createAuditedModuleRouteInvoker(
       sql,
       moduleId,
+      routeId,
       installedModulePersistenceOperations,
+      createStandaloneModulePersistenceOperationInvoker(
+        sql,
+        moduleId,
+        installedModulePersistenceOperations,
+      ),
     ),
   )
 }

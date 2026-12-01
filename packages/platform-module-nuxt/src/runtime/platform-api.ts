@@ -2,6 +2,8 @@ import type { Hono } from 'hono'
 import { hc } from 'hono/client'
 import { toApiQueryError } from './query-error.js'
 
+export type { InferResponseType as PlatformApiResponseType } from 'hono/client'
+
 export interface PlatformApiHost {}
 
 type PlatformApiApp = PlatformApiHost extends {

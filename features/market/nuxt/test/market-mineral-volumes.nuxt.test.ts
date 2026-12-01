@@ -74,9 +74,8 @@ const pairResponse = (variables: Variables, factory: HistoryFactory = history) =
   })
 const mountVolumes = async (
   profiles: readonly MineralMarketProfile[] = [forge],
-  requested = 'forge',
+  selected = ref('forge'),
 ) => {
-  const selected = ref(requested)
   const Host = defineComponent({
     setup: () => () =>
       h(MarketMineralVolumes, {
@@ -84,9 +83,6 @@ const mountVolumes = async (
         requestedProfileId: selected.value,
         profilesLoading: false,
         profilesUnavailable: false,
-        onSelectProfile: (id: string) => {
-          selected.value = id
-        },
       }),
   })
   const wrapper = await mountSuspended(Host)
@@ -259,9 +255,10 @@ test('never presents an old profile result after a selection change', async () =
       days: [{ date: selection.through, volume: '777' }],
     }))
   })
-  const wrapper = await mountVolumes([forge, domain])
+  const selected = ref('forge')
+  const wrapper = await mountVolumes([forge, domain], selected)
   await vi.waitFor(() => expect(requests).toHaveLength(1))
-  await wrapper.get('select').setValue('domain')
+  selected.value = 'domain'
   await vi.waitFor(() => expect(wrapper.findAll('tbody tr')).toHaveLength(8))
   expect(wrapper.get('caption').text()).toContain('Domain')
   delayed.resolve(

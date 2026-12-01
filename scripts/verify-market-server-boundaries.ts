@@ -16,6 +16,13 @@ type MarketTier =
   | 'resource'
 
 const tiers = {
+  'widget-representation': 'representation',
+  'widget-persistence': 'declaration',
+  'widget-materialization-persistence': 'declaration',
+  'widget-materialization': 'resource',
+  'widget-routes': 'route',
+  'widget-health-reads': 'read',
+  'widget-health-persistence': 'declaration',
   'book-routes': 'route',
   'book-reads': 'read',
   'catalogue-routes': 'route',
@@ -28,6 +35,7 @@ const tiers = {
   graphql: 'graphql',
   'graphql-catalogue': 'graphql',
   'graphql-book': 'graphql',
+  'graphql-widgets': 'graphql',
   'graphql-statistics': 'graphql',
   'order-cursor': 'representation',
   'read-input': 'representation',
@@ -97,7 +105,9 @@ for (const { name, path, source } of sources) {
     const targetTier = tiersByModule.get(target)
     const resourceHelper =
       name === 'history-resource' &&
-      ['intelligence-reconciliation', 'intelligence-derivation'].includes(target)
+      ['intelligence-reconciliation', 'intelligence-derivation', 'widget-materialization'].includes(
+        target,
+      )
     if (!targetTier || (!resourceHelper && !allowed[tier].includes(targetTier))) {
       throw new Error(`Market server import direction: ${name} imports ${target}`)
     }

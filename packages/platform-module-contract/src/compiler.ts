@@ -32,6 +32,8 @@ import {
 } from './nuxt.js'
 import {
   platformPersistenceOperationModes,
+  isPlatformConfigurationAudit,
+  canonicalizePlatformConfigurationAudit,
   type PlatformPersistenceContributionReferences,
   type PlatformPersistenceOperationContribution,
   type PlatformPersistenceOperationReference,
@@ -1180,7 +1182,7 @@ function parsePersistenceOperation(
   const record = readRecord(
     value,
     path,
-    ['id', 'method', 'revision', 'mode', 'exportName', 'migration'],
+    ['id', 'method', 'revision', 'mode', 'exportName', 'migration', 'configurationAudit'],
     issues,
   )
   if (!record) {
@@ -1207,7 +1209,24 @@ function parsePersistenceOperation(
   ) {
     return undefined
   }
-  return { exportName, id, method, migration, mode, revision }
+  if (
+    record.configurationAudit !== undefined &&
+    !isPlatformConfigurationAudit(record.configurationAudit)
+  ) {
+    issues.push(`${path}.configurationAudit must declare a bounded configuration audit target`)
+    return undefined
+  }
+  return {
+    exportName,
+    id,
+    method,
+    migration,
+    mode,
+    revision,
+    ...(record.configurationAudit !== undefined && {
+      configurationAudit: canonicalizePlatformConfigurationAudit(record.configurationAudit),
+    }),
+  }
 }
 
 function parseResource(

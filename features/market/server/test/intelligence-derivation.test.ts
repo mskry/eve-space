@@ -59,7 +59,7 @@ const fixture = (count: number, controller = new AbortController()) => {
         return { outcome: 'staged' as const }
       },
     ),
-    publishMarketIntelligenceGeneration: vi.fn<Persistence['publishMarketIntelligenceGeneration']>(
+    publishMarketWidgetGeneration: vi.fn<Persistence['publishMarketWidgetGeneration']>(
       async () => ({ outcome: 'published' }),
     ),
     recordMarketIntelligenceCatalogue: vi.fn<Persistence['recordMarketIntelligenceCatalogue']>(
@@ -105,10 +105,10 @@ test('large frozen universes resume after exactly 64 hundred-type pages and publ
   expect(await deriveMarketIntelligence(state.context, state.profile)).toBe('completed')
   expect(state.cursor()).toBe(6400)
   expect(state.persistence.stageMarketIntelligenceOutputs).toHaveBeenCalledTimes(64)
-  expect(state.persistence.publishMarketIntelligenceGeneration).not.toHaveBeenCalled()
+  expect(state.persistence.publishMarketWidgetGeneration).not.toHaveBeenCalled()
   expect(await deriveMarketIntelligence(state.context, state.profile)).toBe('completed')
   expect(state.cursor()).toBe(6501)
-  expect(state.persistence.publishMarketIntelligenceGeneration).toHaveBeenCalledTimes(1)
+  expect(state.persistence.publishMarketWidgetGeneration).toHaveBeenCalledTimes(1)
 })
 
 test('cancellation between pages leaves committed progress resumable and prevents publication', async () => {
@@ -122,7 +122,7 @@ test('cancellation between pages leaves committed progress resumable and prevent
   })
   await expect(deriveMarketIntelligence(state.context, state.profile)).rejects.toThrow(/aborted/)
   expect(state.cursor()).toBe(100)
-  expect(state.persistence.publishMarketIntelligenceGeneration).not.toHaveBeenCalled()
+  expect(state.persistence.publishMarketWidgetGeneration).not.toHaveBeenCalled()
   expect(
     await deriveMarketIntelligence(
       { ...state.context, signal: new AbortController().signal, assertCurrent: async () => true },

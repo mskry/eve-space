@@ -5,6 +5,33 @@ import { parseEnvironment } from '../../src/env.js'
 const databaseEnvironment = { DATABASE_URL: 'postgres://localhost:5432/eve_space' }
 
 describe('environment configuration', () => {
+  test('local Market access requires an exact user UUID and HTTP loopback development URLs', () => {
+    const local = {
+      ...databaseEnvironment,
+      NODE_ENV: 'development',
+      LOCAL_MARKET_MANAGEMENT_USER_ID: '00000000-0000-4000-8000-000000000001',
+    }
+    expect(parseEnvironment(local).LOCAL_MARKET_MANAGEMENT_USER_ID).toBe(
+      local.LOCAL_MARKET_MANAGEMENT_USER_ID,
+    )
+    for (const values of [
+      { NODE_ENV: 'production' },
+      { NODE_ENV: 'test' },
+      { WEB_ORIGIN: 'http://example.com' },
+      { WEB_ORIGIN: 'http://localhost.example.com' },
+      { EVE_CALLBACK_URL: 'https://localhost/auth/eve/callback' },
+    ])
+      expect(() => parseEnvironment({ ...local, ...values })).toThrow(
+        'Local Market management requires development mode and HTTP loopback URLs',
+      )
+    expect(() => parseEnvironment({ ...local, LOCAL_MARKET_MANAGEMENT_USER_ID: '*' })).toThrow(
+      'Invalid UUID',
+    )
+    expect(
+      parseEnvironment({ ...databaseEnvironment, LOCAL_MARKET_MANAGEMENT_USER_ID: '' })
+        .LOCAL_MARKET_MANAGEMENT_USER_ID,
+    ).toBeUndefined()
+  })
   test('provides safe durable queue defaults', () => {
     const env = parseEnvironment(databaseEnvironment)
 

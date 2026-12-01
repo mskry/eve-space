@@ -77,7 +77,13 @@ describe('corporation inventory scope admission', () => {
       admitted: true,
       binding: { corporationId: 98, policyVersion: 4, subjects: [candidate] },
     })
-    expect(boundary.authorize).toHaveBeenCalledWith('reviewer', expect.anything(), declaration)
+    expect(boundary.authorize).toHaveBeenCalledWith(
+      'reviewer',
+      expect.anything(),
+      declaration,
+      undefined,
+      undefined,
+    )
     expect(boundary.subjects).toHaveBeenCalledWith(
       expect.objectContaining({ corporationId: 98, organizationVersion: 3, maximum: 250 }),
     )

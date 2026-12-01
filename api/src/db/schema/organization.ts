@@ -986,6 +986,7 @@ export const organizationAuditEventTypes = [
   'permission-bundle.created',
   'permission-bundle.updated',
   'sensitive-access.decided',
+  'module.configuration.changed',
 ] as const
 
 export const organizationSensitiveAccessSections = [
@@ -1018,6 +1019,7 @@ export const organizationAuditSubjectTypes = [
   'group',
   'permission_bundle',
   'external_service',
+  'module_configuration',
 ] as const
 export const organizationAuditOutcomes = [
   'granted',
@@ -1112,7 +1114,8 @@ export const organizationAuditEvents = pgTable(
         'member.unblocked',
         'permission-bundle.created',
         'permission-bundle.updated',
-        'sensitive-access.decided'
+        'sensitive-access.decided',
+        'module.configuration.changed'
       )`,
     ),
     check(
@@ -1128,14 +1131,21 @@ export const organizationAuditEvents = pgTable(
         'character',
         'role_grant',
         'authority_source',
+        'authority_source',
         'exception',
         'compliance',
         'corporation_source',
         'managed_corporation',
         'group',
         'permission_bundle',
-        'external_service'
+        'external_service',
+        'module_configuration'
       )`,
+    ),
+    check(
+      'organization_audit_events_module_configuration_check',
+      sql`(event_type = 'module.configuration.changed') = (subject_type = 'module_configuration')
+        and (event_type <> 'module.configuration.changed' or (actor_type = 'user' and actor_id is not null))`,
     ),
     check(
       'organization_audit_events_subject_id_check',

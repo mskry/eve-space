@@ -2,6 +2,44 @@ export const platformPersistenceOperationModes = ['read', 'write'] as const
 
 export type PlatformPersistenceOperationMode = (typeof platformPersistenceOperationModes)[number]
 
+export interface PlatformConfigurationAudit {
+  readonly targetKind: string
+  readonly targetInput: string | null
+  readonly watchedTypesInput?: string
+}
+
+export const canonicalizePlatformConfigurationAudit = (
+  metadata: PlatformConfigurationAudit,
+): PlatformConfigurationAudit => ({
+  targetKind: metadata.targetKind,
+  targetInput: metadata.targetInput,
+  ...(metadata.watchedTypesInput !== undefined && {
+    watchedTypesInput: metadata.watchedTypesInput,
+  }),
+})
+
+const isConfigurationAuditInput = (value: unknown): value is string =>
+  typeof value === 'string' && value.length <= 80 && /^[a-z][a-zA-Z0-9]*$/u.test(value)
+
+export const isPlatformConfigurationAudit = (
+  value: unknown,
+): value is PlatformConfigurationAudit => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  if (!('targetKind' in value) || !('targetInput' in value)) return false
+  return (
+    Object.keys(value).every((key) =>
+      ['targetKind', 'targetInput', 'watchedTypesInput'].includes(key),
+    ) &&
+    typeof value.targetKind === 'string' &&
+    value.targetKind.length <= 80 &&
+    /^[a-z][a-z0-9-]*$/u.test(value.targetKind) &&
+    (value.targetInput === null || isConfigurationAuditInput(value.targetInput)) &&
+    (!('watchedTypesInput' in value) ||
+      value.watchedTypesInput === undefined ||
+      isConfigurationAuditInput(value.watchedTypesInput))
+  )
+}
+
 declare const platformPersistenceOperationTypes: unique symbol
 
 export interface PlatformPersistenceOperationIdentity<
@@ -39,6 +77,7 @@ export interface PlatformPersistenceOperationContract<
   readonly method: MethodName
   readonly revision: Revision
   readonly mode: Mode
+  readonly configurationAudit?: PlatformConfigurationAudit
   readonly [platformPersistenceOperationTypes]?: {
     readonly input: Input
     readonly output: Output

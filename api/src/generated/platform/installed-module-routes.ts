@@ -26,6 +26,7 @@ import {
   marketHistoryDemandRoutes as module0Route5Factory,
   marketStructureRoutes as module0Route6Factory,
   marketQuoteRoutes as module0Route7Factory,
+  widgetRoutes as module0Route8Factory,
 } from '@eve-space/market-server'
 import {
   memberSummaryRoutes as module1Route0Factory,
@@ -78,6 +79,12 @@ const module0Route6 = module0Route6Factory(
 )
 const module0Route7 = module0Route7Factory(
   createPlatformModuleRouteCapabilities('market', 'quotes', [] as const),
+)
+const module0Route8 = module0Route8Factory(
+  createPlatformModuleRouteCapabilities('market', 'widget-presets', [
+    'market-catalogue',
+    'market-station-regions',
+  ] as const),
 )
 const module1Route0 = module1Route0Factory(
   createPlatformReviewerContributionRouteCapabilities(
@@ -209,6 +216,19 @@ export const installedModuleRoutes = new Hono()
     ),
   )
   .route('/market/quotes', platformModuleRouteComposers['public-mutation']('market', module0Route7))
+  .route(
+    '/market/widget-presets',
+    platformModuleRouteComposers['authenticated-session'](
+      'market',
+      {
+        publisherPackage: '@eve-space/market-manifest',
+        moduleId: 'market',
+        audience: 'member',
+        requiredPermission: 'market.manage',
+      },
+      module0Route8,
+    ),
+  )
   .route(
     '/member-audit/accounts/:userId/summary',
     composePlatformReviewerContributionRoute(

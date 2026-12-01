@@ -96,7 +96,7 @@ const completeType = async (
   if ((await stageBook(context, observationId, book)) === 'obsolete') return 'obsolete'
   context.signal.throwIfAborted()
   if (!(await context.assertCurrent())) return 'obsolete'
-  const published = await context.capabilities.persistence.publishCollectedMarketObservation({
+  const published = await context.capabilities.persistence.publishMarketWidgetObservation({
     observationId,
   })
   if (published.outcome === 'unchanged') return 'completed'

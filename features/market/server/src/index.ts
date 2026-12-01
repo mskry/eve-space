@@ -78,6 +78,8 @@ export {
   selectMarketIntelligenceWorkOperation,
   beginMarketIntelligenceGenerationOperation,
   legacyBeginMarketIntelligenceGenerationOperation,
+  snapshotBeginMarketIntelligenceGenerationOperation,
+  cutoffBeginMarketIntelligenceGenerationOperation,
   readMarketIntelligenceInputPageOperation,
   stageMarketIntelligenceOutputsOperation,
   publishMarketIntelligenceGenerationOperation,
@@ -93,3 +95,34 @@ export {
   readMarketIntelligenceHistoryRangeOperation,
   legacyReadMarketIntelligenceHistoryRangeOperation,
 } from './intelligence-read-persistence.js'
+
+export {
+  listMarketWidgetPresetsOperation,
+  saveMarketWidgetPresetOperation,
+  deleteMarketWidgetPresetOperation,
+  readMarketWidgetDefaultDashboardOperation,
+  saveMarketWidgetDefaultDashboardOperation,
+  replaceMarketWidgetWatchListOperation,
+  scheduleMarketWidgetMaterializationsOperation,
+  pruneMarketWidgetRevisionsOperation,
+} from './widget-persistence.js'
+
+export { widgetRoutes } from './widget-routes.js'
+
+export { publishMarketWidgetObservationOperation } from './persistence.js'
+export { publishMarketWidgetGenerationOperation } from './intelligence-generation-persistence.js'
+export { readMarketWidgetRankingPageOperation } from './intelligence-read-persistence.js'
+
+export {
+  listDueMarketPresetMaterializationsOperation,
+  cleanupMarketWidgetMaterializationsOperation,
+  selectMarketWidgetWorkOperation,
+  beginMarketWidgetMaterializationOperation,
+  readMarketWidgetBookInputOperation,
+  completeMarketWidgetMaterializationOperation,
+  failMarketWidgetMaterializationOperation,
+  readMarketWidgetPresetResultOperation,
+  readMarketWidgetBookSummaryOperation,
+} from './widget-materialization-persistence.js'
+
+export { readMarketWidgetHealthOperation } from './widget-health-persistence.js'

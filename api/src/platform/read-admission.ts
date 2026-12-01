@@ -8,6 +8,7 @@ import {
 } from '../auth/read-admission.js'
 import type { ReadAdmissionWork } from '../auth/read-work.js'
 import type { SessionAccount } from '../auth/session-store.js'
+import type { DatabaseTransaction } from '../db/client.js'
 import { admitOrganizationRead } from '../organization/read-admission.js'
 import { loadOrganizationSessionContext } from '../organization/session-context.js'
 import { moduleReadEnablementDenial } from './read-enablement.js'
@@ -61,11 +62,13 @@ const admitModuleOrganization = async (
   policy: ModuleReadPolicy,
   session: SessionAccount | null,
   work?: ReadAdmissionWork,
+  transaction?: DatabaseTransaction,
 ) => {
   if (!policy.organization) return null
-  const load = () => loadOrganizationSessionContext(session!.userId)
+  const load = () => loadOrganizationSessionContext(session!.userId, transaction)
   const organization = work ? await work.run(load) : await load()
-  const authorize = () => admitOrganizationRead(session, organization, policy.organization!)
+  const authorize = () =>
+    admitOrganizationRead(session, organization, policy.organization!, false, transaction)
   return work ? work.run(authorize) : authorize()
 }
 
@@ -96,6 +99,7 @@ export const admitModuleRead = async (
   session: SessionAccount | null,
   characterId?: number,
   work?: ReadAdmissionWork,
+  transaction?: DatabaseTransaction,
 ): Promise<ModuleReadAdmission> => {
   const policy = freezePolicy(declaration)
   assertModuleReadPolicy(policy)
@@ -106,7 +110,7 @@ export const admitModuleRead = async (
     const denial = sessionAdmissionDenial(session)
     if (denial) return denial
   }
-  const organization = await admitModuleOrganization(policy, session, work)
+  const organization = await admitModuleOrganization(policy, session, work, transaction)
   if (organization && !organization.admitted) return organization
   let owned: OwnedReadBinding | null = null
   if (policy.strategy === 'owned-character') {
@@ -132,12 +136,14 @@ const recheckModuleRead = async (
   binding: ModuleReadBinding,
   session: SessionAccount | null,
   work?: ReadAdmissionWork,
+  transaction?: DatabaseTransaction,
 ): Promise<ReadAdmissionDenial | null> => {
   const admission = await admitModuleRead(
     binding.policy,
     session,
     binding.owned?.character.characterId,
     work,
+    transaction,
   )
   if (!admission.admitted) return admission
   const ownedChanged =
@@ -180,12 +186,16 @@ export const createModuleReadGuard = (
       binding.owned?.character.subjectLifecycleId ?? null,
       binding.owned?.authorizationRevision ?? null,
     ]),
-    assertCurrent: async (checkWork: ReadAdmissionWork | undefined = work) =>
+    assertCurrent: async (
+      checkWork: ReadAdmissionWork | undefined = work,
+      transaction?: DatabaseTransaction,
+    ) =>
       assertReadAdmission(
         await recheckModuleRead(
           binding,
           binding.userId === null ? null : await liveSession(checkWork),
           checkWork,
+          transaction,
         ),
       ),
   })

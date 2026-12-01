@@ -2,6 +2,7 @@ import type { PlatformPublicRouteCapabilities } from '@eve-space/platform-module
 import { z } from 'zod'
 import { globalPlexMarketRegionId, plexMarketTypeId } from './market-bounds.js'
 import type { MarketPublicProfileInput } from './profiles.js'
+import { normalizeIntelligenceCatalogueRevision } from './intelligence-report.js'
 
 export const marketIntelligenceBounds = {
   maximumIgnoredGroups: 256,
@@ -191,7 +192,7 @@ export const buildMarketIntelligenceUniverse = (
     [...ancestors].filter(([, ids]) => ids.some((id) => ignored.has(id))).map(([id]) => id),
   )
   return {
-    revision: { ...tree.revision },
+    revision: normalizeIntelligenceCatalogueRevision(tree.revision),
     excludedGroupIds: [...excluded].toSorted((left, right) => left - right),
     ...catalogueTargets(index, ancestors, excluded, profile),
   }

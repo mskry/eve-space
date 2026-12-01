@@ -13,6 +13,27 @@ const definitions = [
     '(anchorAverageIsk / baselineWeekIsk - 1) * 100',
   ],
   [
+    'monthPriceChangePercent',
+    'percent',
+    30,
+    'history',
+    '(anchorAverageIsk / baselineMonthIsk - 1) * 100',
+  ],
+  [
+    'quarterPriceChangePercent',
+    'percent',
+    90,
+    'history',
+    '(anchorAverageIsk / (sum(averageIsk * volume) / sum(volume)) - 1) * 100',
+  ],
+  [
+    'yearPriceChangePercent',
+    'percent',
+    365,
+    'history',
+    '(anchorAverageIsk / baselineYearIsk - 1) * 100',
+  ],
+  [
     'underpriceMonthPercent',
     'percent',
     30,

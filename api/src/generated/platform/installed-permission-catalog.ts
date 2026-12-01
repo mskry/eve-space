@@ -8,6 +8,17 @@ import type {
 export const installedPermissionCatalog = [
   {
     audiences: ['member'],
+    key: 'market.manage',
+    label: 'Manage market widgets',
+    moduleId: 'market',
+    publisherPackage: '@eve-space/market-manifest',
+    purpose:
+      'Publish market widget presets and the default dashboard, maintain profile watch lists, and inspect data health.',
+    reviewAllowed: false,
+    sensitivity: 'standard',
+  },
+  {
+    audiences: ['member'],
     key: 'market.structure.read',
     label: 'Read owned structure markets',
     moduleId: 'market',

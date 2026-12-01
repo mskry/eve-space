@@ -4,6 +4,7 @@ import type { RecordSectionNavigationEntry } from '../types/record-navigation'
 const props = defineProps<{
   entries: readonly RecordSectionNavigationEntry[]
   label: string
+  currentId?: string
 }>()
 
 const emit = defineEmits<{
@@ -21,7 +22,8 @@ function normalizedPath(path: string) {
   return path.length > 1 ? path.replace(/\/$/, '') : path
 }
 
-function isCurrent(entry: RecordSectionNavigationEntry) {
+const isCurrent = (entry: RecordSectionNavigationEntry) => {
+  if (props.currentId !== undefined) return entry.id === props.currentId
   const currentPath = normalizedPath(route.path)
   const targetPath = normalizedPath(entry.to)
   return entry.exact
@@ -62,10 +64,10 @@ function observeNavigation() {
 }
 
 watch(
-  [() => route.path, () => props.entries],
-  async ([path], [previousPath]) => {
+  [() => route.path, () => props.entries, () => props.currentId],
+  async ([path, , currentId], [previousPath, , previousCurrentId]) => {
     await nextTick()
-    if (indicatorHasInitialPosition && path !== previousPath) {
+    if (indicatorHasInitialPosition && (path !== previousPath || currentId !== previousCurrentId)) {
       indicatorTransitionEnabled.value = true
       await nextTick()
     }

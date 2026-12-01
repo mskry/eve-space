@@ -38,6 +38,17 @@ describe('platform persistence operation definitions', () => {
     [{ method: 'read-snapshot' }, 'Invalid persistence operation method'],
     [{ revision: 0 }, 'Invalid persistence operation revision'],
     [{ mode: 'execute' }, 'Invalid persistence operation mode'],
+    [
+      { configurationAudit: { targetKind: 'preset', targetInput: 'id' } },
+      'Invalid configuration audit declaration',
+    ],
+    [
+      {
+        mode: 'write',
+        configurationAudit: { targetKind: 'preset', targetInput: 'id', actor: 'forged' },
+      },
+      'Invalid configuration audit declaration',
+    ],
     [{ maximumInputBytes: 0 }, 'Invalid persistence operation input bound'],
     [
       { maximumOutputBytes: platformPersistencePayloadMaximumBytes + 1 },

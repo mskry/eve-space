@@ -28,6 +28,14 @@ export const installedNuxtContributions = [
         name: 'eve-market-overview',
         path: '/market',
       },
+      {
+        audience: 'authenticated',
+        extensionPoint: 'root',
+        file: 'src/runtime/app/pages/MarketWidgetManagementPage.vue',
+        id: 'widget-management',
+        name: 'eve-market-widget-management',
+        path: '/market/widgets',
+      },
     ],
     queryAdmissionScopes: [
       {
@@ -36,6 +44,13 @@ export const installedNuxtContributions = [
         audience: 'member',
         requiredPermission: 'market.structure.read',
         admissionScope: 'organization:v1:market:member:market.structure.read',
+      },
+      {
+        routeId: 'widget-presets',
+        authorization: 'authenticated-session',
+        audience: 'member',
+        requiredPermission: 'market.manage',
+        admissionScope: 'organization:v1:market:member:market.manage',
       },
     ],
     reviewerContributions: [],

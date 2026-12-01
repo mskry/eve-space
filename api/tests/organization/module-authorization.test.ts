@@ -68,7 +68,7 @@ describe('organization module contribution authorization', () => {
         requiredPermission: 'alpha.view',
       },
     })
-    expect(mocks.getOrganizationGroupPermissions).toHaveBeenCalledWith('user-1', now, 7)
+    expect(mocks.getOrganizationGroupPermissions).toHaveBeenCalledWith('user-1', now, 7, undefined)
   })
 
   test('denies blocked and noncompliant users before permission reads', async () => {
@@ -212,7 +212,12 @@ describe('organization reviewer contribution authorization', () => {
           requiredPermission: 'member-audit.skills.read',
         },
       })
-      expect(mocks.getOrganizationGroupPermissions).toHaveBeenCalledWith('user-1', now, 7)
+      expect(mocks.getOrganizationGroupPermissions).toHaveBeenCalledWith(
+        'user-1',
+        now,
+        7,
+        undefined,
+      )
     },
   )
 

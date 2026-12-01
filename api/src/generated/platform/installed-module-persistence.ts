@@ -71,9 +71,32 @@ import {
   legacyReadMarketIntelligenceCoverageOperation as module0PersistenceOperation61,
   legacyReadMarketIntelligenceHistoryRangeOperation as module0PersistenceOperation62,
   recordMarketIntelligenceCatalogueOperation as module0PersistenceOperation63,
-  beginMarketIntelligenceGenerationOperation as module0PersistenceOperation64,
-  readMarketIntelligenceCoverageOperation as module0PersistenceOperation65,
-  readMarketIntelligenceHistoryRangeOperation as module0PersistenceOperation66,
+  snapshotBeginMarketIntelligenceGenerationOperation as module0PersistenceOperation64,
+  cutoffBeginMarketIntelligenceGenerationOperation as module0PersistenceOperation65,
+  beginMarketIntelligenceGenerationOperation as module0PersistenceOperation66,
+  readMarketIntelligenceCoverageOperation as module0PersistenceOperation67,
+  readMarketIntelligenceHistoryRangeOperation as module0PersistenceOperation68,
+  listMarketWidgetPresetsOperation as module0PersistenceOperation69,
+  saveMarketWidgetPresetOperation as module0PersistenceOperation70,
+  deleteMarketWidgetPresetOperation as module0PersistenceOperation71,
+  readMarketWidgetDefaultDashboardOperation as module0PersistenceOperation72,
+  saveMarketWidgetDefaultDashboardOperation as module0PersistenceOperation73,
+  replaceMarketWidgetWatchListOperation as module0PersistenceOperation74,
+  scheduleMarketWidgetMaterializationsOperation as module0PersistenceOperation75,
+  pruneMarketWidgetRevisionsOperation as module0PersistenceOperation76,
+  publishMarketWidgetObservationOperation as module0PersistenceOperation77,
+  publishMarketWidgetGenerationOperation as module0PersistenceOperation78,
+  readMarketWidgetRankingPageOperation as module0PersistenceOperation79,
+  listDueMarketPresetMaterializationsOperation as module0PersistenceOperation80,
+  selectMarketWidgetWorkOperation as module0PersistenceOperation81,
+  beginMarketWidgetMaterializationOperation as module0PersistenceOperation82,
+  readMarketWidgetBookInputOperation as module0PersistenceOperation83,
+  completeMarketWidgetMaterializationOperation as module0PersistenceOperation84,
+  failMarketWidgetMaterializationOperation as module0PersistenceOperation85,
+  readMarketWidgetPresetResultOperation as module0PersistenceOperation86,
+  readMarketWidgetBookSummaryOperation as module0PersistenceOperation87,
+  cleanupMarketWidgetMaterializationsOperation as module0PersistenceOperation88,
+  readMarketWidgetHealthOperation as module0PersistenceOperation89,
 } from '@eve-space/market-server'
 import {
   writeSkillSnapshotOperation as module1PersistenceOperation0,
@@ -128,7 +151,7 @@ export const installedModulePersistenceOperations = [
       activityProviders: [],
       resourceMaterializations: [],
       resourceProjections: ['orders', 'daily-history'],
-      routes: ['profiles', 'public-books', 'daily-history-demand'],
+      routes: ['profiles', 'public-books', 'daily-history-demand', 'widget-presets'],
     },
   },
   {
@@ -382,7 +405,7 @@ export const installedModulePersistenceOperations = [
       activityProviders: [],
       resourceMaterializations: [],
       resourceProjections: [],
-      routes: ['profiles', 'public-books', 'quotes'],
+      routes: ['profiles', 'public-books', 'quotes', 'widget-presets'],
     },
   },
   {
@@ -937,7 +960,7 @@ export const installedModulePersistenceOperations = [
       activityProviders: [],
       resourceMaterializations: [],
       resourceProjections: [],
-      routes: ['public-books'],
+      routes: ['public-books', 'widget-presets'],
     },
   },
   {
@@ -1591,7 +1614,7 @@ export const installedModulePersistenceOperations = [
   {
     moduleId: 'market',
     operationId: 'begin-market-intelligence-generation-snapshot',
-    method: 'beginMarketIntelligenceGeneration',
+    method: 'snapshotBeginMarketIntelligenceGeneration',
     revision: 2,
     mode: 'write',
     migration: 'market-008-intelligence-evidence.sql',
@@ -1600,8 +1623,54 @@ export const installedModulePersistenceOperations = [
     definitionFingerprint: '6d50e39c7b4e547b1a6fe8c99d67b5205dc372fdc937fccefb1050c9ff6752b9',
     definition: module0PersistenceOperation64 satisfies PlatformPersistenceOperationDefinition<
       'begin-market-intelligence-generation-snapshot',
-      'beginMarketIntelligenceGeneration',
+      'snapshotBeginMarketIntelligenceGeneration',
       2,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'begin-market-intelligence-generation-at-cutoff',
+    method: 'cutoffBeginMarketIntelligenceGeneration',
+    revision: 3,
+    mode: 'write',
+    migration: 'market-010-intelligence-anchor-cutoff.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_begin_market_intelligence_generation_at_cutoff',
+    definitionFingerprint: '5a2bec00d2d0392a9e36ea0917b19641890e4d5bd11d027b0c95f8aeb3755551',
+    definition: module0PersistenceOperation65 satisfies PlatformPersistenceOperationDefinition<
+      'begin-market-intelligence-generation-at-cutoff',
+      'cutoffBeginMarketIntelligenceGeneration',
+      3,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'begin-market-intelligence-generation-with-quarter',
+    method: 'beginMarketIntelligenceGeneration',
+    revision: 4,
+    mode: 'write',
+    migration: 'market-011-intelligence-quarter-window.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_begin_market_intelligence_generation_with_quarter',
+    definitionFingerprint: '469ba9e0fc86339c3a914166740d7dddca7c7b9f98bf589eab430c4a91c6457f',
+    definition: module0PersistenceOperation66 satisfies PlatformPersistenceOperationDefinition<
+      'begin-market-intelligence-generation-with-quarter',
+      'beginMarketIntelligenceGeneration',
+      4,
       'write'
     >,
     grants: {
@@ -1621,7 +1690,7 @@ export const installedModulePersistenceOperations = [
     schemaName: 'eve_module_market',
     routineName: 'persist_read_market_intelligence_coverage_snapshot',
     definitionFingerprint: '5ffc8d03a7ea42c9a892cfcd39dcff2df33edd7e8dca3a8d8f69de8e9e72faf1',
-    definition: module0PersistenceOperation65 satisfies PlatformPersistenceOperationDefinition<
+    definition: module0PersistenceOperation67 satisfies PlatformPersistenceOperationDefinition<
       'read-market-intelligence-coverage-snapshot',
       'readMarketIntelligenceCoverage',
       2,
@@ -1632,7 +1701,7 @@ export const installedModulePersistenceOperations = [
       activityProviders: [],
       resourceMaterializations: [],
       resourceProjections: [],
-      routes: [],
+      routes: ['widget-presets'],
     },
   },
   {
@@ -1645,7 +1714,7 @@ export const installedModulePersistenceOperations = [
     schemaName: 'eve_module_market',
     routineName: 'persist_read_market_intelligence_history_range_retained',
     definitionFingerprint: 'd8eebe082e279125915820c7d95f2f587b87712e756f000e6e76b91377fac893',
-    definition: module0PersistenceOperation66 satisfies PlatformPersistenceOperationDefinition<
+    definition: module0PersistenceOperation68 satisfies PlatformPersistenceOperationDefinition<
       'read-market-intelligence-history-range-retained',
       'readMarketIntelligenceHistoryRange',
       2,
@@ -1657,6 +1726,501 @@ export const installedModulePersistenceOperations = [
       resourceMaterializations: [],
       resourceProjections: [],
       routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'list-market-widget-presets',
+    method: 'listMarketWidgetPresets',
+    revision: 1,
+    mode: 'read',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_list_market_widget_presets',
+    definitionFingerprint: '97253020742be36251d894be1c64678d5b5d013911b84a03a1192f570b29d004',
+    definition: module0PersistenceOperation69 satisfies PlatformPersistenceOperationDefinition<
+      'list-market-widget-presets',
+      'listMarketWidgetPresets',
+      1,
+      'read'
+    >,
+    grants: {
+      graphqlReads: ['public-market/widget-presets'],
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: ['widget-presets'],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'save-market-widget-preset',
+    method: 'saveMarketWidgetPreset',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_save_market_widget_preset',
+    definitionFingerprint: '654ea6785b6fad7c9060500fb5d22ff55cd2f58d3f6bf5172bd24c094da2dc28',
+    configurationAudit: { targetKind: 'widget-preset', targetInput: 'presetId' },
+    definition: module0PersistenceOperation70 satisfies PlatformPersistenceOperationDefinition<
+      'save-market-widget-preset',
+      'saveMarketWidgetPreset',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: ['widget-presets'],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'delete-market-widget-preset',
+    method: 'deleteMarketWidgetPreset',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_delete_market_widget_preset',
+    definitionFingerprint: 'a19676fefbd51d331ee6f5ad7397880fd92d096f54d45a2e72477e316295b972',
+    configurationAudit: { targetKind: 'widget-preset', targetInput: 'presetId' },
+    definition: module0PersistenceOperation71 satisfies PlatformPersistenceOperationDefinition<
+      'delete-market-widget-preset',
+      'deleteMarketWidgetPreset',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: ['widget-presets'],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'read-market-widget-default-dashboard',
+    method: 'readMarketWidgetDefaultDashboard',
+    revision: 1,
+    mode: 'read',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_read_market_widget_default_dashboard',
+    definitionFingerprint: '87507fe31a99858d0735ee22d7e1f4e2bfa0ce329ac2c8a5f58de5d2a88a4f8d',
+    definition: module0PersistenceOperation72 satisfies PlatformPersistenceOperationDefinition<
+      'read-market-widget-default-dashboard',
+      'readMarketWidgetDefaultDashboard',
+      1,
+      'read'
+    >,
+    grants: {
+      graphqlReads: ['public-market/widget-default-dashboard'],
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: ['widget-presets'],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'save-market-widget-default-dashboard',
+    method: 'saveMarketWidgetDefaultDashboard',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_save_market_widget_default_dashboard',
+    definitionFingerprint: 'c2b29d73951e28e8ab109b21ac99a86d9c4f5a7cb20c056711919bb363cc916e',
+    configurationAudit: { targetKind: 'widget-default-dashboard', targetInput: null },
+    definition: module0PersistenceOperation73 satisfies PlatformPersistenceOperationDefinition<
+      'save-market-widget-default-dashboard',
+      'saveMarketWidgetDefaultDashboard',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: ['widget-presets'],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'replace-market-widget-watch-list',
+    method: 'replaceMarketWidgetWatchList',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_replace_market_widget_watch_list',
+    definitionFingerprint: '97506ea9d76caec368346ba409bc9e0893287dc66c73b599d7bac37b88b5c351',
+    configurationAudit: {
+      targetKind: 'market-profile',
+      targetInput: 'profileId',
+      watchedTypesInput: 'watchedTypeIds',
+    },
+    definition: module0PersistenceOperation74 satisfies PlatformPersistenceOperationDefinition<
+      'replace-market-widget-watch-list',
+      'replaceMarketWidgetWatchList',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: ['widget-presets'],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'schedule-market-widget-materializations',
+    method: 'scheduleMarketWidgetMaterializations',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_schedule_market_widget_materializations',
+    definitionFingerprint: '5ad897b42c67d71f8b405b2b9a886de7957f293f17809bea9353e7e5dff806ff',
+    definition: module0PersistenceOperation75 satisfies PlatformPersistenceOperationDefinition<
+      'schedule-market-widget-materializations',
+      'scheduleMarketWidgetMaterializations',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'prune-market-widget-revisions',
+    method: 'pruneMarketWidgetRevisions',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_prune_market_widget_revisions',
+    definitionFingerprint: '7de1a441166b418c9bb0922e966ca3ff292542ca2a734d300f5e4fdc3c2ff8e3',
+    definition: module0PersistenceOperation76 satisfies PlatformPersistenceOperationDefinition<
+      'prune-market-widget-revisions',
+      'pruneMarketWidgetRevisions',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'publish-market-widget-observation',
+    method: 'publishMarketWidgetObservation',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_publish_market_widget_observation',
+    definitionFingerprint: 'cea1aa83164a6c38f614e659df730e1bd0d84c7973fac6357f57210dcbd2b136',
+    definition: module0PersistenceOperation77 satisfies PlatformPersistenceOperationDefinition<
+      'publish-market-widget-observation',
+      'publishMarketWidgetObservation',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: ['orders'],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'publish-market-widget-generation',
+    method: 'publishMarketWidgetGeneration',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_publish_market_widget_generation',
+    definitionFingerprint: '7432c68dc74d0fa9a646ab1e8055feff6ffb116a561005d18c9c657c72ea35a0',
+    definition: module0PersistenceOperation78 satisfies PlatformPersistenceOperationDefinition<
+      'publish-market-widget-generation',
+      'publishMarketWidgetGeneration',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: ['daily-history'],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'read-market-widget-ranking-page',
+    method: 'readMarketWidgetRankingPage',
+    revision: 1,
+    mode: 'read',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_read_market_widget_ranking_page',
+    definitionFingerprint: '0e84ac9dc789df026aac9c8a50feb50dea476bf89f2256f9553cfd1481db1b34',
+    definition: module0PersistenceOperation79 satisfies PlatformPersistenceOperationDefinition<
+      'read-market-widget-ranking-page',
+      'readMarketWidgetRankingPage',
+      1,
+      'read'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: ['daily-history'],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'list-due-market-preset-materializations',
+    method: 'listDueMarketPresetMaterializations',
+    revision: 1,
+    mode: 'read',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_list_due_market_preset_materializations',
+    definitionFingerprint: 'cacfe9e1b1238b47a5e4a34bacd0ad26576db8d523fd7d6b767d93ceb7769588',
+    definition: module0PersistenceOperation80 satisfies PlatformPersistenceOperationDefinition<
+      'list-due-market-preset-materializations',
+      'listDueMarketPresetMaterializations',
+      1,
+      'read'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: ['daily-history'],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'select-market-widget-work',
+    method: 'selectMarketWidgetWork',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_select_market_widget_work',
+    definitionFingerprint: '119895505c87dfa330a455b3f625f5ad1e1888ade766be1a43843616a9a5669a',
+    definition: module0PersistenceOperation81 satisfies PlatformPersistenceOperationDefinition<
+      'select-market-widget-work',
+      'selectMarketWidgetWork',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: ['daily-history'],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'begin-market-widget-materialization',
+    method: 'beginMarketWidgetMaterialization',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_begin_market_widget_materialization',
+    definitionFingerprint: '74628c6220d40ec8ec80071c9bc8be4259c686165e8100d55b77a1ad68a8b060',
+    definition: module0PersistenceOperation82 satisfies PlatformPersistenceOperationDefinition<
+      'begin-market-widget-materialization',
+      'beginMarketWidgetMaterialization',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: ['daily-history'],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'read-market-widget-book-input',
+    method: 'readMarketWidgetBookInput',
+    revision: 1,
+    mode: 'read',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_read_market_widget_book_input',
+    definitionFingerprint: 'c689f5e9bb91e637b81104038337590084b36d58bbe83f7c47454ea2f50b1f52',
+    definition: module0PersistenceOperation83 satisfies PlatformPersistenceOperationDefinition<
+      'read-market-widget-book-input',
+      'readMarketWidgetBookInput',
+      1,
+      'read'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: ['daily-history'],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'complete-market-widget-materialization',
+    method: 'completeMarketWidgetMaterialization',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_complete_market_widget_materialization',
+    definitionFingerprint: '312e635eea4d7a07952d48df7fb9645941a351657018cae01e16a01e323faa93',
+    definition: module0PersistenceOperation84 satisfies PlatformPersistenceOperationDefinition<
+      'complete-market-widget-materialization',
+      'completeMarketWidgetMaterialization',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: ['daily-history'],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'fail-market-widget-materialization',
+    method: 'failMarketWidgetMaterialization',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_fail_market_widget_materialization',
+    definitionFingerprint: '8130fe584af132e24abcb5c0d612c5ea07d3da20ae1b0dcf111509b71e187cbe',
+    definition: module0PersistenceOperation85 satisfies PlatformPersistenceOperationDefinition<
+      'fail-market-widget-materialization',
+      'failMarketWidgetMaterialization',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: ['daily-history'],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'read-market-widget-preset-result',
+    method: 'readMarketWidgetPresetResult',
+    revision: 1,
+    mode: 'read',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_read_market_widget_preset_result',
+    definitionFingerprint: '7050ad998d9e44d1e53cdadf28f70593eec1d1b9c45b31bb47077e04e8aea20e',
+    definition: module0PersistenceOperation86 satisfies PlatformPersistenceOperationDefinition<
+      'read-market-widget-preset-result',
+      'readMarketWidgetPresetResult',
+      1,
+      'read'
+    >,
+    grants: {
+      graphqlReads: ['public-market/widget-preset-result'],
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'read-market-widget-book-summary',
+    method: 'readMarketWidgetBookSummary',
+    revision: 1,
+    mode: 'read',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_read_market_widget_book_summary',
+    definitionFingerprint: '0095b787300f2812a9e67055be01e4e487a50c850ee7a436d48c0872db3f14ce',
+    definition: module0PersistenceOperation87 satisfies PlatformPersistenceOperationDefinition<
+      'read-market-widget-book-summary',
+      'readMarketWidgetBookSummary',
+      1,
+      'read'
+    >,
+    grants: {
+      graphqlReads: ['public-market/widget-book-summary'],
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'cleanup-market-widget-materializations',
+    method: 'cleanupMarketWidgetMaterializations',
+    revision: 1,
+    mode: 'write',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_cleanup_market_widget_materializations',
+    definitionFingerprint: '96f88839b48afbd7c7d0e0ced671dead74f8a6fce47f414a3ab30b5360690f50',
+    definition: module0PersistenceOperation88 satisfies PlatformPersistenceOperationDefinition<
+      'cleanup-market-widget-materializations',
+      'cleanupMarketWidgetMaterializations',
+      1,
+      'write'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: ['daily-history'],
+      resourceProjections: [],
+      routes: [],
+    },
+  },
+  {
+    moduleId: 'market',
+    operationId: 'read-market-widget-health',
+    method: 'readMarketWidgetHealth',
+    revision: 1,
+    mode: 'read',
+    migration: 'market-009-widget-dashboards.sql',
+    schemaName: 'eve_module_market',
+    routineName: 'persist_read_market_widget_health',
+    definitionFingerprint: '4071ae92137583d7adc2abd918ea4498643cf3bb18239f3c59f49c1c2803c644',
+    definition: module0PersistenceOperation89 satisfies PlatformPersistenceOperationDefinition<
+      'read-market-widget-health',
+      'readMarketWidgetHealth',
+      1,
+      'read'
+    >,
+    grants: {
+      activityProviders: [],
+      resourceMaterializations: [],
+      resourceProjections: [],
+      routes: ['widget-presets'],
     },
   },
   {
@@ -2188,7 +2752,7 @@ export const installedModulePersistenceOperations = [
 ] as const satisfies readonly PlatformInstalledPersistenceOperationDescriptor[]
 
 export const installedModulePersistenceContractFingerprint =
-  'eff344b523e672c26d385bba6b574988717935d2b719cb94c6786881da9b24c6'
+  'f8a64ab697ffdefa97551defeef6b5b36ddf3e173aded72d36c109d87ad9a944'
 
 export const installedModulePersistenceOperationCatalog = {
   'market/list-market-profiles': installedModulePersistenceOperations[0]!,
@@ -2256,31 +2820,56 @@ export const installedModulePersistenceOperationCatalog = {
   'market/read-market-intelligence-history-range': installedModulePersistenceOperations[62]!,
   'market/record-market-intelligence-catalogue': installedModulePersistenceOperations[63]!,
   'market/begin-market-intelligence-generation-snapshot': installedModulePersistenceOperations[64]!,
-  'market/read-market-intelligence-coverage-snapshot': installedModulePersistenceOperations[65]!,
-  'market/read-market-intelligence-history-range-retained':
+  'market/begin-market-intelligence-generation-at-cutoff':
+    installedModulePersistenceOperations[65]!,
+  'market/begin-market-intelligence-generation-with-quarter':
     installedModulePersistenceOperations[66]!,
-  'member-audit/write-skill-snapshot': installedModulePersistenceOperations[67]!,
-  'member-audit/read-trained-skills-evidence': installedModulePersistenceOperations[68]!,
-  'member-audit/read-asset-evidence': installedModulePersistenceOperations[69]!,
-  'member-audit/read-wallet-evidence': installedModulePersistenceOperations[70]!,
-  'member-audit/read-mail-evidence': installedModulePersistenceOperations[71]!,
-  'member-audit/materialize-current-snapshot': installedModulePersistenceOperations[72]!,
-  'member-audit/read-active-evidence-continuation': installedModulePersistenceOperations[73]!,
-  'member-audit/read-evidence-continuation': installedModulePersistenceOperations[74]!,
-  'member-audit/write-evidence-continuation': installedModulePersistenceOperations[75]!,
-  'member-audit/promote-evidence-observation': installedModulePersistenceOperations[76]!,
-  'member-audit/purge-evidence': installedModulePersistenceOperations[77]!,
-  'member-audit/write-current-observation': installedModulePersistenceOperations[78]!,
-  'member-audit/read-current-observation': installedModulePersistenceOperations[79]!,
-  'member-audit/purge-current-observation': installedModulePersistenceOperations[80]!,
-  'member-audit/backfill-asset-inventory': installedModulePersistenceOperations[81]!,
-  'member-audit/promote-asset-inventory': installedModulePersistenceOperations[82]!,
-  'member-audit/read-asset-inventory': installedModulePersistenceOperations[83]!,
-  'member-audit/read-inventory-sources': installedModulePersistenceOperations[84]!,
-  'organization-activity/read-activity-checkpoint': installedModulePersistenceOperations[85]!,
-  'organization-activity/read-activity-snapshots': installedModulePersistenceOperations[86]!,
+  'market/read-market-intelligence-coverage-snapshot': installedModulePersistenceOperations[67]!,
+  'market/read-market-intelligence-history-range-retained':
+    installedModulePersistenceOperations[68]!,
+  'market/list-market-widget-presets': installedModulePersistenceOperations[69]!,
+  'market/save-market-widget-preset': installedModulePersistenceOperations[70]!,
+  'market/delete-market-widget-preset': installedModulePersistenceOperations[71]!,
+  'market/read-market-widget-default-dashboard': installedModulePersistenceOperations[72]!,
+  'market/save-market-widget-default-dashboard': installedModulePersistenceOperations[73]!,
+  'market/replace-market-widget-watch-list': installedModulePersistenceOperations[74]!,
+  'market/schedule-market-widget-materializations': installedModulePersistenceOperations[75]!,
+  'market/prune-market-widget-revisions': installedModulePersistenceOperations[76]!,
+  'market/publish-market-widget-observation': installedModulePersistenceOperations[77]!,
+  'market/publish-market-widget-generation': installedModulePersistenceOperations[78]!,
+  'market/read-market-widget-ranking-page': installedModulePersistenceOperations[79]!,
+  'market/list-due-market-preset-materializations': installedModulePersistenceOperations[80]!,
+  'market/select-market-widget-work': installedModulePersistenceOperations[81]!,
+  'market/begin-market-widget-materialization': installedModulePersistenceOperations[82]!,
+  'market/read-market-widget-book-input': installedModulePersistenceOperations[83]!,
+  'market/complete-market-widget-materialization': installedModulePersistenceOperations[84]!,
+  'market/fail-market-widget-materialization': installedModulePersistenceOperations[85]!,
+  'market/read-market-widget-preset-result': installedModulePersistenceOperations[86]!,
+  'market/read-market-widget-book-summary': installedModulePersistenceOperations[87]!,
+  'market/cleanup-market-widget-materializations': installedModulePersistenceOperations[88]!,
+  'market/read-market-widget-health': installedModulePersistenceOperations[89]!,
+  'member-audit/write-skill-snapshot': installedModulePersistenceOperations[90]!,
+  'member-audit/read-trained-skills-evidence': installedModulePersistenceOperations[91]!,
+  'member-audit/read-asset-evidence': installedModulePersistenceOperations[92]!,
+  'member-audit/read-wallet-evidence': installedModulePersistenceOperations[93]!,
+  'member-audit/read-mail-evidence': installedModulePersistenceOperations[94]!,
+  'member-audit/materialize-current-snapshot': installedModulePersistenceOperations[95]!,
+  'member-audit/read-active-evidence-continuation': installedModulePersistenceOperations[96]!,
+  'member-audit/read-evidence-continuation': installedModulePersistenceOperations[97]!,
+  'member-audit/write-evidence-continuation': installedModulePersistenceOperations[98]!,
+  'member-audit/promote-evidence-observation': installedModulePersistenceOperations[99]!,
+  'member-audit/purge-evidence': installedModulePersistenceOperations[100]!,
+  'member-audit/write-current-observation': installedModulePersistenceOperations[101]!,
+  'member-audit/read-current-observation': installedModulePersistenceOperations[102]!,
+  'member-audit/purge-current-observation': installedModulePersistenceOperations[103]!,
+  'member-audit/backfill-asset-inventory': installedModulePersistenceOperations[104]!,
+  'member-audit/promote-asset-inventory': installedModulePersistenceOperations[105]!,
+  'member-audit/read-asset-inventory': installedModulePersistenceOperations[106]!,
+  'member-audit/read-inventory-sources': installedModulePersistenceOperations[107]!,
+  'organization-activity/read-activity-checkpoint': installedModulePersistenceOperations[108]!,
+  'organization-activity/read-activity-snapshots': installedModulePersistenceOperations[109]!,
   'organization-activity/materialize-activity-observation':
-    installedModulePersistenceOperations[87]!,
+    installedModulePersistenceOperations[110]!,
 } as const
 
 export function createModule0Route0Persistence(_invoke: PlatformPersistenceOperationInvoker) {
@@ -2410,10 +2999,62 @@ export function createModule0Route7Persistence(invoke: PlatformPersistenceOperat
   }
 }
 
-export function createModule0GraphQL0Read0Persistence(
-  _invoke: PlatformPersistenceOperationInvoker,
-) {
-  return {}
+export function createModule0Route8Persistence(invoke: PlatformPersistenceOperationInvoker) {
+  return {
+    listMarketWidgetPresets: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[69]!,
+      invoke,
+    ),
+    saveMarketWidgetPreset: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[70]!,
+      invoke,
+    ),
+    deleteMarketWidgetPreset: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[71]!,
+      invoke,
+    ),
+    readMarketWidgetDefaultDashboard: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[72]!,
+      invoke,
+    ),
+    saveMarketWidgetDefaultDashboard: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[73]!,
+      invoke,
+    ),
+    replaceMarketWidgetWatchList: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[74]!,
+      invoke,
+    ),
+    listMarketProfiles: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[0]!,
+      invoke,
+    ),
+    readMarketWidgetHealth: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[89]!,
+      invoke,
+    ),
+    readMarketIntelligenceCoverage: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[67]!,
+      invoke,
+    ),
+    readMarketObservation: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[11]!,
+      invoke,
+    ),
+    readMarketReplacementStatus: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[35]!,
+      invoke,
+    ),
+  }
+}
+
+export function createModule0GraphQL0Read0Persistence(invoke: PlatformPersistenceOperationInvoker) {
+  return {
+    readMarketWidgetBookSummary: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[87]!,
+      invoke,
+    ),
+  }
 }
 
 export function createModule0GraphQL0Read1Persistence(
@@ -2458,7 +3099,13 @@ export function createModule0GraphQL0Read7Persistence(
   return {}
 }
 
-export function createModule0GraphQL0Read8Persistence(invoke: PlatformPersistenceOperationInvoker) {
+export function createModule0GraphQL0Read8Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read9Persistence(invoke: PlatformPersistenceOperationInvoker) {
   return {
     listMarketProfiles: bindPlatformPersistenceOperation(
       installedModulePersistenceOperations[0]!,
@@ -2475,12 +3122,6 @@ export function createModule0GraphQL0Read8Persistence(invoke: PlatformPersistenc
   }
 }
 
-export function createModule0GraphQL0Read9Persistence(
-  _invoke: PlatformPersistenceOperationInvoker,
-) {
-  return {}
-}
-
 export function createModule0GraphQL0Read10Persistence(
   _invoke: PlatformPersistenceOperationInvoker,
 ) {
@@ -2494,6 +3135,12 @@ export function createModule0GraphQL0Read11Persistence(
 }
 
 export function createModule0GraphQL0Read12Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read13Persistence(
   invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {
@@ -2508,18 +3155,18 @@ export function createModule0GraphQL0Read12Persistence(
   }
 }
 
-export function createModule0GraphQL0Read13Persistence(
+export function createModule0GraphQL0Read14Persistence(
   invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {
     readMarketIntelligenceHistoryRange: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[66]!,
+      installedModulePersistenceOperations[68]!,
       invoke,
     ),
   }
 }
 
-export function createModule0GraphQL0Read14Persistence(
+export function createModule0GraphQL0Read15Persistence(
   invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {
@@ -2534,18 +3181,18 @@ export function createModule0GraphQL0Read14Persistence(
   }
 }
 
-export function createModule0GraphQL0Read15Persistence(
+export function createModule0GraphQL0Read16Persistence(
   invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {
     readMarketIntelligenceCoverage: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[65]!,
+      installedModulePersistenceOperations[67]!,
       invoke,
     ),
   }
 }
 
-export function createModule0GraphQL0Read16Persistence(
+export function createModule0GraphQL0Read17Persistence(
   invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {
@@ -2560,13 +3207,13 @@ export function createModule0GraphQL0Read16Persistence(
   }
 }
 
-export function createModule0GraphQL0Read17Persistence(
+export function createModule0GraphQL0Read18Persistence(
   _invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {}
 }
 
-export function createModule0GraphQL0Read18Persistence(
+export function createModule0GraphQL0Read19Persistence(
   invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {
@@ -2585,7 +3232,7 @@ export function createModule0GraphQL0Read18Persistence(
   }
 }
 
-export function createModule0GraphQL0Read19Persistence(
+export function createModule0GraphQL0Read20Persistence(
   invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {
@@ -2596,7 +3243,7 @@ export function createModule0GraphQL0Read19Persistence(
   }
 }
 
-export function createModule0GraphQL0Read20Persistence(
+export function createModule0GraphQL0Read21Persistence(
   invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {
@@ -2607,13 +3254,94 @@ export function createModule0GraphQL0Read20Persistence(
   }
 }
 
-export function createModule0GraphQL0Read21Persistence(
+export function createModule0GraphQL0Read22Persistence(
+  invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {
+    readMarketWidgetDefaultDashboard: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[72]!,
+      invoke,
+    ),
+  }
+}
+
+export function createModule0GraphQL0Read23Persistence(
+  invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {
+    readMarketWidgetPresetResult: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[86]!,
+      invoke,
+    ),
+  }
+}
+
+export function createModule0GraphQL0Read24Persistence(
+  invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {
+    listMarketWidgetPresets: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[69]!,
+      invoke,
+    ),
+  }
+}
+
+export function createModule0GraphQL0Read25Persistence(
   _invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {}
 }
 
-export function createModule0GraphQL0Read22Persistence(
+export function createModule0GraphQL0Read26Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read27Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read28Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read29Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read30Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read31Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read32Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read33Persistence(
+  _invoke: PlatformPersistenceOperationInvoker,
+) {
+  return {}
+}
+
+export function createModule0GraphQL0Read34Persistence(
   _invoke: PlatformPersistenceOperationInvoker,
 ) {
   return {}
@@ -2672,6 +3400,10 @@ export function createModule0Resource0MaterializationPersistence(
     ),
     storeMarketMetrics: bindPlatformPersistenceOperation(
       installedModulePersistenceOperations[21]!,
+      invoke,
+    ),
+    publishMarketWidgetObservation: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[77]!,
       invoke,
     ),
   }
@@ -2746,6 +3478,18 @@ export function createModule0Resource2ProjectionPersistence(
       installedModulePersistenceOperations[53]!,
       invoke,
     ),
+    readMarketWidgetRankingPage: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[79]!,
+      invoke,
+    ),
+    listDueMarketPresetMaterializations: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[80]!,
+      invoke,
+    ),
+    readMarketWidgetBookInput: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[83]!,
+      invoke,
+    ),
   }
 }
 
@@ -2798,7 +3542,7 @@ export function createModule0Resource2MaterializationPersistence(
       invoke,
     ),
     beginMarketIntelligenceGeneration: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[64]!,
+      installedModulePersistenceOperations[66]!,
       invoke,
     ),
     stageMarketIntelligenceOutputs: bindPlatformPersistenceOperation(
@@ -2819,6 +3563,30 @@ export function createModule0Resource2MaterializationPersistence(
     ),
     recordMarketIntelligenceCatalogue: bindPlatformPersistenceOperation(
       installedModulePersistenceOperations[63]!,
+      invoke,
+    ),
+    publishMarketWidgetGeneration: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[78]!,
+      invoke,
+    ),
+    selectMarketWidgetWork: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[81]!,
+      invoke,
+    ),
+    beginMarketWidgetMaterialization: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[82]!,
+      invoke,
+    ),
+    completeMarketWidgetMaterialization: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[84]!,
+      invoke,
+    ),
+    failMarketWidgetMaterialization: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[85]!,
+      invoke,
+    ),
+    cleanupMarketWidgetMaterializations: bindPlatformPersistenceOperation(
+      installedModulePersistenceOperations[88]!,
       invoke,
     ),
   }
@@ -2862,11 +3630,11 @@ export function createModule1InventoryProvider0Persistence(
 ) {
   return {
     readAssetInventory: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[83]!,
+      installedModulePersistenceOperations[106]!,
       invoke,
     ),
     readInventorySources: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[84]!,
+      installedModulePersistenceOperations[107]!,
       invoke,
     ),
   }
@@ -2883,7 +3651,7 @@ export function createModule1Route1Persistence(_invoke: PlatformPersistenceOpera
 export function createModule1Route2Persistence(invoke: PlatformPersistenceOperationInvoker) {
   return {
     readCurrentObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[79]!,
+      installedModulePersistenceOperations[102]!,
       invoke,
     ),
   }
@@ -2892,7 +3660,7 @@ export function createModule1Route2Persistence(invoke: PlatformPersistenceOperat
 export function createModule1Route3Persistence(invoke: PlatformPersistenceOperationInvoker) {
   return {
     readTrainedSkillsEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[68]!,
+      installedModulePersistenceOperations[91]!,
       invoke,
     ),
   }
@@ -2901,7 +3669,7 @@ export function createModule1Route3Persistence(invoke: PlatformPersistenceOperat
 export function createModule1Route4Persistence(invoke: PlatformPersistenceOperationInvoker) {
   return {
     readAssetEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[69]!,
+      installedModulePersistenceOperations[92]!,
       invoke,
     ),
   }
@@ -2910,7 +3678,7 @@ export function createModule1Route4Persistence(invoke: PlatformPersistenceOperat
 export function createModule1Route5Persistence(invoke: PlatformPersistenceOperationInvoker) {
   return {
     readWalletEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[70]!,
+      installedModulePersistenceOperations[93]!,
       invoke,
     ),
   }
@@ -2919,7 +3687,7 @@ export function createModule1Route5Persistence(invoke: PlatformPersistenceOperat
 export function createModule1Route6Persistence(invoke: PlatformPersistenceOperationInvoker) {
   return {
     readMailEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[71]!,
+      installedModulePersistenceOperations[94]!,
       invoke,
     ),
   }
@@ -2944,11 +3712,11 @@ export function createModule1Resource0MaterializationPersistence(
 ) {
   return {
     materializeCurrentSnapshot: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[72]!,
+      installedModulePersistenceOperations[95]!,
       invoke,
     ),
     purgeEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[77]!,
+      installedModulePersistenceOperations[100]!,
       invoke,
     ),
   }
@@ -2959,7 +3727,7 @@ export function createModule1Resource1ProjectionPersistence(
 ) {
   return {
     readActiveEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[73]!,
+      installedModulePersistenceOperations[96]!,
       invoke,
     ),
   }
@@ -2970,19 +3738,19 @@ export function createModule1Resource1MaterializationPersistence(
 ) {
   return {
     writeEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[75]!,
+      installedModulePersistenceOperations[98]!,
       invoke,
     ),
     backfillAssetInventory: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[81]!,
+      installedModulePersistenceOperations[104]!,
       invoke,
     ),
     promoteAssetInventory: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[82]!,
+      installedModulePersistenceOperations[105]!,
       invoke,
     ),
     purgeEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[77]!,
+      installedModulePersistenceOperations[100]!,
       invoke,
     ),
   }
@@ -2999,11 +3767,11 @@ export function createModule1Resource2MaterializationPersistence(
 ) {
   return {
     materializeCurrentSnapshot: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[72]!,
+      installedModulePersistenceOperations[95]!,
       invoke,
     ),
     purgeEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[77]!,
+      installedModulePersistenceOperations[100]!,
       invoke,
     ),
   }
@@ -3014,7 +3782,7 @@ export function createModule1Resource3ProjectionPersistence(
 ) {
   return {
     readActiveEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[73]!,
+      installedModulePersistenceOperations[96]!,
       invoke,
     ),
   }
@@ -3025,15 +3793,15 @@ export function createModule1Resource3MaterializationPersistence(
 ) {
   return {
     writeEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[75]!,
+      installedModulePersistenceOperations[98]!,
       invoke,
     ),
     promoteEvidenceObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[76]!,
+      installedModulePersistenceOperations[99]!,
       invoke,
     ),
     purgeEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[77]!,
+      installedModulePersistenceOperations[100]!,
       invoke,
     ),
   }
@@ -3044,7 +3812,7 @@ export function createModule1Resource4ProjectionPersistence(
 ) {
   return {
     readActiveEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[73]!,
+      installedModulePersistenceOperations[96]!,
       invoke,
     ),
   }
@@ -3055,15 +3823,15 @@ export function createModule1Resource4MaterializationPersistence(
 ) {
   return {
     writeEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[75]!,
+      installedModulePersistenceOperations[98]!,
       invoke,
     ),
     promoteEvidenceObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[76]!,
+      installedModulePersistenceOperations[99]!,
       invoke,
     ),
     purgeEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[77]!,
+      installedModulePersistenceOperations[100]!,
       invoke,
     ),
   }
@@ -3074,7 +3842,7 @@ export function createModule1Resource5ProjectionPersistence(
 ) {
   return {
     readActiveEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[73]!,
+      installedModulePersistenceOperations[96]!,
       invoke,
     ),
   }
@@ -3085,15 +3853,15 @@ export function createModule1Resource5MaterializationPersistence(
 ) {
   return {
     writeEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[75]!,
+      installedModulePersistenceOperations[98]!,
       invoke,
     ),
     promoteEvidenceObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[76]!,
+      installedModulePersistenceOperations[99]!,
       invoke,
     ),
     purgeEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[77]!,
+      installedModulePersistenceOperations[100]!,
       invoke,
     ),
   }
@@ -3104,7 +3872,7 @@ export function createModule1Resource6ProjectionPersistence(
 ) {
   return {
     readActiveEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[73]!,
+      installedModulePersistenceOperations[96]!,
       invoke,
     ),
   }
@@ -3115,15 +3883,15 @@ export function createModule1Resource6MaterializationPersistence(
 ) {
   return {
     writeEvidenceContinuation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[75]!,
+      installedModulePersistenceOperations[98]!,
       invoke,
     ),
     promoteEvidenceObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[76]!,
+      installedModulePersistenceOperations[99]!,
       invoke,
     ),
     purgeEvidence: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[77]!,
+      installedModulePersistenceOperations[100]!,
       invoke,
     ),
   }
@@ -3140,11 +3908,11 @@ export function createModule1Resource7MaterializationPersistence(
 ) {
   return {
     writeCurrentObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[78]!,
+      installedModulePersistenceOperations[101]!,
       invoke,
     ),
     purgeCurrentObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[80]!,
+      installedModulePersistenceOperations[103]!,
       invoke,
     ),
   }
@@ -3161,11 +3929,11 @@ export function createModule1Resource8MaterializationPersistence(
 ) {
   return {
     writeCurrentObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[78]!,
+      installedModulePersistenceOperations[101]!,
       invoke,
     ),
     purgeCurrentObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[80]!,
+      installedModulePersistenceOperations[103]!,
       invoke,
     ),
   }
@@ -3174,7 +3942,7 @@ export function createModule1Resource8MaterializationPersistence(
 export function createModule2Route0Persistence(invoke: PlatformPersistenceOperationInvoker) {
   return {
     readActivitySnapshots: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[86]!,
+      installedModulePersistenceOperations[109]!,
       invoke,
     ),
   }
@@ -3183,7 +3951,7 @@ export function createModule2Route0Persistence(invoke: PlatformPersistenceOperat
 export function createModule2Route1Persistence(invoke: PlatformPersistenceOperationInvoker) {
   return {
     readActivitySnapshots: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[86]!,
+      installedModulePersistenceOperations[109]!,
       invoke,
     ),
   }
@@ -3194,7 +3962,7 @@ export function createModule2ActivityProvider0Persistence(
 ) {
   return {
     readActivitySnapshots: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[86]!,
+      installedModulePersistenceOperations[109]!,
       invoke,
     ),
   }
@@ -3205,7 +3973,7 @@ export function createModule2Resource0ProjectionPersistence(
 ) {
   return {
     readActivityCheckpoint: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[85]!,
+      installedModulePersistenceOperations[108]!,
       invoke,
     ),
   }
@@ -3216,7 +3984,7 @@ export function createModule2Resource0MaterializationPersistence(
 ) {
   return {
     materializeActivityObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[87]!,
+      installedModulePersistenceOperations[110]!,
       invoke,
     ),
   }
@@ -3227,7 +3995,7 @@ export function createModule2Resource1ProjectionPersistence(
 ) {
   return {
     readActivityCheckpoint: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[85]!,
+      installedModulePersistenceOperations[108]!,
       invoke,
     ),
   }
@@ -3238,7 +4006,7 @@ export function createModule2Resource1MaterializationPersistence(
 ) {
   return {
     materializeActivityObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[87]!,
+      installedModulePersistenceOperations[110]!,
       invoke,
     ),
   }
@@ -3249,7 +4017,7 @@ export function createModule2Resource2ProjectionPersistence(
 ) {
   return {
     readActivityCheckpoint: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[85]!,
+      installedModulePersistenceOperations[108]!,
       invoke,
     ),
   }
@@ -3260,7 +4028,7 @@ export function createModule2Resource2MaterializationPersistence(
 ) {
   return {
     materializeActivityObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[87]!,
+      installedModulePersistenceOperations[110]!,
       invoke,
     ),
   }
@@ -3271,7 +4039,7 @@ export function createModule2Resource3ProjectionPersistence(
 ) {
   return {
     readActivityCheckpoint: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[85]!,
+      installedModulePersistenceOperations[108]!,
       invoke,
     ),
   }
@@ -3282,7 +4050,7 @@ export function createModule2Resource3MaterializationPersistence(
 ) {
   return {
     materializeActivityObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[87]!,
+      installedModulePersistenceOperations[110]!,
       invoke,
     ),
   }
@@ -3293,7 +4061,7 @@ export function createModule2Resource4ProjectionPersistence(
 ) {
   return {
     readActivityCheckpoint: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[85]!,
+      installedModulePersistenceOperations[108]!,
       invoke,
     ),
   }
@@ -3304,7 +4072,7 @@ export function createModule2Resource4MaterializationPersistence(
 ) {
   return {
     materializeActivityObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[87]!,
+      installedModulePersistenceOperations[110]!,
       invoke,
     ),
   }
@@ -3315,7 +4083,7 @@ export function createModule2Resource5ProjectionPersistence(
 ) {
   return {
     readActivityCheckpoint: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[85]!,
+      installedModulePersistenceOperations[108]!,
       invoke,
     ),
   }
@@ -3326,7 +4094,7 @@ export function createModule2Resource5MaterializationPersistence(
 ) {
   return {
     materializeActivityObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[87]!,
+      installedModulePersistenceOperations[110]!,
       invoke,
     ),
   }
@@ -3337,7 +4105,7 @@ export function createModule2Resource6ProjectionPersistence(
 ) {
   return {
     readActivityCheckpoint: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[85]!,
+      installedModulePersistenceOperations[108]!,
       invoke,
     ),
   }
@@ -3348,7 +4116,7 @@ export function createModule2Resource6MaterializationPersistence(
 ) {
   return {
     materializeActivityObservation: bindPlatformPersistenceOperation(
-      installedModulePersistenceOperations[87]!,
+      installedModulePersistenceOperations[110]!,
       invoke,
     ),
   }
@@ -3400,6 +4168,7 @@ export const installedModulePersistenceCapabilityFactories = {
     'market/daily-history-demand': createModule0Route5Persistence,
     'market/private-structures': createModule0Route6Persistence,
     'market/quotes': createModule0Route7Persistence,
+    'market/widget-presets': createModule0Route8Persistence,
     'member-audit/member-summary': createModule1Route0Persistence,
     'member-audit/character-overview': createModule1Route1Persistence,
     'member-audit/current-observation-detail': createModule1Route2Persistence,
@@ -3460,29 +4229,41 @@ export const installedModulePersistenceCapabilityFactories = {
     'organization-activity/character-projects': createModule2Resource6MaterializationPersistence,
   },
   graphqlReads: {
-    'market/public-market/catalogue-items': createModule0GraphQL0Read0Persistence,
-    'market/public-market/history-days': createModule0GraphQL0Read1Persistence,
-    'market/public-market/intelligence-ignored-groups': createModule0GraphQL0Read2Persistence,
-    'market/public-market/intelligence-history-days': createModule0GraphQL0Read3Persistence,
-    'market/public-market/intelligence-rows': createModule0GraphQL0Read4Persistence,
-    'market/public-market/order-rows': createModule0GraphQL0Read5Persistence,
-    'market/public-market/profile-stations': createModule0GraphQL0Read6Persistence,
-    'market/public-market/profile-watched-types': createModule0GraphQL0Read7Persistence,
-    'market/public-market/book': createModule0GraphQL0Read8Persistence,
-    'market/public-market/catalogue-group-types': createModule0GraphQL0Read9Persistence,
-    'market/public-market/catalogue-revision': createModule0GraphQL0Read10Persistence,
-    'market/public-market/catalogue-type': createModule0GraphQL0Read11Persistence,
-    'market/public-market/history': createModule0GraphQL0Read12Persistence,
-    'market/public-market/intelligence-history-range': createModule0GraphQL0Read13Persistence,
-    'market/public-market/intelligence': createModule0GraphQL0Read14Persistence,
-    'market/public-market/intelligence-coverage': createModule0GraphQL0Read15Persistence,
-    'market/public-market/intelligence-item': createModule0GraphQL0Read16Persistence,
-    'market/public-market/intelligence-definitions': createModule0GraphQL0Read17Persistence,
-    'market/public-market/orders': createModule0GraphQL0Read18Persistence,
-    'market/public-market/profiles': createModule0GraphQL0Read19Persistence,
-    'market/public-market/reference-prices': createModule0GraphQL0Read20Persistence,
-    'market/public-market/reference-rows': createModule0GraphQL0Read21Persistence,
-    'market/public-market/root': createModule0GraphQL0Read22Persistence,
+    'market/public-market/widget-book-summary': createModule0GraphQL0Read0Persistence,
+    'market/public-market/catalogue-items': createModule0GraphQL0Read1Persistence,
+    'market/public-market/history-days': createModule0GraphQL0Read2Persistence,
+    'market/public-market/intelligence-ignored-groups': createModule0GraphQL0Read3Persistence,
+    'market/public-market/intelligence-history-days': createModule0GraphQL0Read4Persistence,
+    'market/public-market/intelligence-rows': createModule0GraphQL0Read5Persistence,
+    'market/public-market/order-rows': createModule0GraphQL0Read6Persistence,
+    'market/public-market/profile-stations': createModule0GraphQL0Read7Persistence,
+    'market/public-market/profile-watched-types': createModule0GraphQL0Read8Persistence,
+    'market/public-market/book': createModule0GraphQL0Read9Persistence,
+    'market/public-market/catalogue-group-types': createModule0GraphQL0Read10Persistence,
+    'market/public-market/catalogue-revision': createModule0GraphQL0Read11Persistence,
+    'market/public-market/catalogue-type': createModule0GraphQL0Read12Persistence,
+    'market/public-market/history': createModule0GraphQL0Read13Persistence,
+    'market/public-market/intelligence-history-range': createModule0GraphQL0Read14Persistence,
+    'market/public-market/intelligence': createModule0GraphQL0Read15Persistence,
+    'market/public-market/intelligence-coverage': createModule0GraphQL0Read16Persistence,
+    'market/public-market/intelligence-item': createModule0GraphQL0Read17Persistence,
+    'market/public-market/intelligence-definitions': createModule0GraphQL0Read18Persistence,
+    'market/public-market/orders': createModule0GraphQL0Read19Persistence,
+    'market/public-market/profiles': createModule0GraphQL0Read20Persistence,
+    'market/public-market/reference-prices': createModule0GraphQL0Read21Persistence,
+    'market/public-market/widget-default-dashboard': createModule0GraphQL0Read22Persistence,
+    'market/public-market/widget-preset-result': createModule0GraphQL0Read23Persistence,
+    'market/public-market/widget-presets': createModule0GraphQL0Read24Persistence,
+    'market/public-market/reference-rows': createModule0GraphQL0Read25Persistence,
+    'market/public-market/widget-dashboard-entries': createModule0GraphQL0Read26Persistence,
+    'market/public-market/widget-available-columns': createModule0GraphQL0Read27Persistence,
+    'market/public-market/widget-default-columns': createModule0GraphQL0Read28Persistence,
+    'market/public-market/widget-group-ids': createModule0GraphQL0Read29Persistence,
+    'market/public-market/widget-type-ids': createModule0GraphQL0Read30Persistence,
+    'market/public-market/widget-ranked-row-count': createModule0GraphQL0Read31Persistence,
+    'market/public-market/widget-ranked-rows': createModule0GraphQL0Read32Persistence,
+    'market/public-market/widget-row-groups': createModule0GraphQL0Read33Persistence,
+    'market/public-market/root': createModule0GraphQL0Read34Persistence,
     'trading/inventory/root': createModule3GraphQL0Read0Persistence,
     'trading/inventory/coverage-rows': createModule3GraphQL0Read1Persistence,
     'trading/inventory/group-rows': createModule3GraphQL0Read2Persistence,

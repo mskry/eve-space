@@ -8,6 +8,7 @@
     ".opencode/**",
     ".output/**",
     ".output-e2e/**",
+    "_bmad/render/**",
     "coverage/**",
     "**/coverage/**",
     "coverage-postgres/**",

@@ -7,7 +7,7 @@ const props = defineProps<{
   profilesLoading: boolean
   profilesUnavailable: boolean
 }>()
-const emit = defineEmits<{ selectProfile: [profileId: string]; retryProfiles: [] }>()
+const emit = defineEmits<{ retryProfiles: [] }>()
 const profile = computed(
   () =>
     props.profiles.find((value) => value.profileId === props.requestedProfileId) ??
@@ -15,9 +15,6 @@ const profile = computed(
     null,
 )
 const { query, rows, window, supported, resource, retry } = useMarketMineralVolumes(profile)
-const selectProfile = (event: Event) => {
-  if (event.target instanceof HTMLSelectElement) emit('selectProfile', event.target.value)
-}
 </script>
 
 <template>
@@ -39,18 +36,6 @@ const selectProfile = (event: Event) => {
       history.</output
     >
     <template v-if="profile">
-      <label>
-        Regional market
-        <select
-          aria-label="Mineral regional market"
-          :value="profile.profileId"
-          @change="selectProfile"
-        >
-          <option v-for="option in profiles" :key="option.profileId" :value="option.profileId">
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
       <output v-if="profilesUnavailable"
         >Showing previously loaded regional profiles; discovery could not be refreshed.</output
       >
@@ -132,13 +117,6 @@ const selectProfile = (event: Event) => {
 .market-mineral-volumes output {
   color: var(--ui-text-muted);
 }
-.market-mineral-volumes label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-}
-.market-mineral-volumes select,
 .market-mineral-volumes button {
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--ui-border-strong);

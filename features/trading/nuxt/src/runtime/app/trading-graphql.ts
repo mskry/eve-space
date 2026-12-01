@@ -1,6 +1,6 @@
 import type { GraphQLDocument } from '@eve-space/platform-module-nuxt/runtime'
 export const tradingGraphQLIdentity = [
-  '4adf6b274e370cb4df593458ccadea3169cca63f019ac0755b070b8af87cab9a',
+  '6963f4991aaee37ea5cfb5ea34dc59abc5b55debf6dec3a4b9467fd0bac66c05',
   '1da916e297899d14a549c42b0da6465d7af92d319b657fbdbb7ca74ddef1bb39',
 ] as const
 /** Internal type. DO NOT USE DIRECTLY. */

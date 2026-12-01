@@ -300,7 +300,10 @@ test('keeps the regional selector available for other items', async () => {
   await vi.waitFor(() =>
     expect(wrapper.find('select[aria-label="Supported market"]').exists()).toBe(true),
   )
-  expect(wrapper.get('select[aria-label="Supported market"]').text()).toBe('The Forge')
+  expect(
+    wrapper.get('.market-catalogue-page__header select[aria-label="Supported market"]').text(),
+  ).toBe('The Forge')
+  expect(wrapper.find('.market-catalogue-page__detail-heading select').exists()).toBe(false)
 })
 
 test('restores the last viewed item when opening Market without a type link', async () => {
@@ -437,28 +440,35 @@ test('creates a folder that opens in rename and moves items without select contr
   expect(wrapper.find('[aria-label="Move Standup Generator to"]').exists()).toBe(false)
 })
 
-test('opens the Minerals tab by keyboard, loads it lazily and returns to the item browser', async () => {
-  const { wrapper, requests } = await mountDirectMarketPage({ profiles: publicProfiles })
+test('opens Minerals through section navigation, loads it lazily and preserves the item selection', async () => {
+  const { wrapper, requests } = await mountDirectMarketPage({
+    profiles: publicProfiles,
+    route: '/market?typeId=35912&profileId=forge',
+  })
   await vi.waitFor(() => expect(wrapper.text()).toContain('Standup Generator'))
   expect(requests.some((request) => request.startsWith('minerals:'))).toBe(false)
-  const tabs = wrapper
-    .get('[role="tablist"][aria-label="Market sections"]')
-    .findAll<HTMLButtonElement>('[role="tab"]')
-  expect(tabs.map((tab) => tab.text())).toEqual(['Items', 'Minerals'])
-  tabs[0]!.element.focus()
-  await tabs[0]!.trigger('keydown', { key: 'ArrowRight' })
-  await vi.waitFor(() => expect(tabs[1]!.attributes('aria-selected')).toBe('true'))
+  const navigation = wrapper.get('nav[aria-label="Market sections"]')
+  const links = navigation.findAll<HTMLAnchorElement>('a')
+  expect(navigation.classes()).toContain('record-section-navigation')
+  expect(links.map((link) => link.text())).toEqual(['ITEMS', 'MINERALS', 'DASHBOARDS'])
+  expect(links[0]!.attributes('aria-current')).toBe('page')
+  const mineralUrl = new URL(links[1]!.attributes('href'), 'http://localhost')
+  expect(mineralUrl.searchParams.get('section')).toBe('minerals')
+  expect(mineralUrl.searchParams.get('typeId')).toBe('35912')
+  expect(mineralUrl.searchParams.get('profileId')).toBe('forge')
+  await wrapper.vm.$router.push(links[1]!.attributes('href'))
+  await vi.waitFor(() => expect(links[1]!.attributes('aria-current')).toBe('page'))
+  expect(links[0]!.attributes('aria-current')).toBeUndefined()
   await vi.waitFor(() =>
-    expect(wrapper.find('select[aria-label="Mineral regional market"]').exists()).toBe(true),
+    expect(
+      wrapper.find('.market-catalogue-page__header select[aria-label="Supported market"]').exists(),
+    ).toBe(true),
   )
-  const panelId = tabs[1]!.attributes('aria-controls')
-  const panel = wrapper.get(`[id="${panelId}"]`)
-  expect(panel.attributes('role')).toBe('tabpanel')
-  expect(panel.attributes('aria-labelledby')).toBe(tabs[1]!.attributes('id'))
+  const panel = wrapper.get('section[aria-label="Mineral traded volume"]')
   await vi.waitFor(() => expect(panel.text()).toContain('No validated recorded mineral totals'))
   const mineralRequests = requests.filter((request) => request.startsWith('minerals:')).length
-  await tabs[1]!.trigger('keydown', { key: 'ArrowLeft' })
-  await vi.waitFor(() => expect(tabs[0]!.attributes('aria-selected')).toBe('true'))
+  await wrapper.vm.$router.push(links[0]!.attributes('href'))
+  await vi.waitFor(() => expect(links[0]!.attributes('aria-current')).toBe('page'))
   expect(wrapper.get('.market-catalogue-page__detail-heading h2').text()).toBe('Standup Generator')
   expect(requests.filter((request) => request.startsWith('minerals:'))).toHaveLength(
     mineralRequests,
@@ -472,10 +482,12 @@ test('a mineral direct link does not let a hidden PLEX item override its regiona
     route: '/market?section=minerals&profileId=forge&typeId=44992',
   })
   await vi.waitFor(() => expect(wrapper.find('table').exists()).toBe(true))
-  expect(wrapper.get('select[aria-label="Mineral regional market"]').element).toHaveProperty(
+  expect(wrapper.get('select[aria-label="Supported market"]').element).toHaveProperty(
     'value',
     'forge',
   )
+  expect(wrapper.findAll('select')).toHaveLength(1)
+  expect(wrapper.find('.market-mineral-volumes select').exists()).toBe(false)
   expect(requests.some((request) => request.startsWith('book:'))).toBe(false)
   expect(requests.filter((request) => request.startsWith('minerals:'))).toEqual(
     Array(4).fill('minerals:forge'),

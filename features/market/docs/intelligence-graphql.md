@@ -1,11 +1,30 @@
 # Intelligence GraphQL
 
-The module-enabled public `market` contribution provides `intelligenceMetricDefinitions`,
-`intelligenceCoverage(profileId)`, `intelligence(input)`,
+The module-enabled `market` contribution provides anonymous `intelligenceMetricDefinitions`,
+`intelligenceCoverage(profileId)`,
 `intelligenceItem(profileId, typeId, generationId?)`, and
 `historyRange(profileId, typeId, from, through)`. These readers use only named read-only
 Market persistence operations. They never load the catalogue tree/index, create demands,
 change collection policy, call ESI, or enqueue work. Disabled profiles are unavailable.
+
+`intelligence(input)` requires a compliant current organization member holding `market.manage`.
+This is a breaking access change: anonymous callers and members without the permission receive
+a field-addressed authorization error, including through aliases, before any ranking read.
+Other public fields in the operation still resolve. Admission is checked against live grants
+and the current organization version; deployment-administrator authority does not grant access.
+Catalogue, profiles, book, orders, history, and reference prices also remain anonymous.
+
+Published widget reads are anonymous stored lookups: `widgetPresets`,
+`widgetDefaultDashboard`, and `widgetPresetResult(presetId, generationId?)`.
+The library operation selects summary definitions; each result includes its matching
+full definition. Ranked results expose `rowCount` and `rows(first: 25, offset: 0)`:
+`first` permits 1–25 and `offset` permits 0–99 over at most 100 stored rows.
+The dashboard pins remaining pages to the first page's generation, checks matching
+resolved revision and metadata, and publishes only complete replacements.
+Its operation selects direct `groupId` for local filters rather than the unbounded
+ancestry projection. Every packaged operation is checked against the actual
+5,000-cost / 1,000-row selection policy, with its required variables and public or
+protected admission classification. `MarketWidgetPreview` requires `market.manage`.
 
 Components compose these fields for their panels. Definitions describe the server's
 versioned formulas and units; the worker computes the reports. Selecting fewer fields
@@ -63,7 +82,7 @@ counts: a report may contain 32,000 types. Nested lists charge their declared ce
 selected nested fields still count toward the aggregate budget. Large projections must
 be split into separate operations. Capacity evidence belongs in the root operations docs.
 
-For a compact three-panel operation:
+For a compact three-panel operation executed by a `market.manage` holder:
 
 ```graphql
 query MarketPanels($profileId: UUID!, $typeId: EveId!, $from: UTCDate!, $through: UTCDate!) {
@@ -108,5 +127,7 @@ query MarketPanels($profileId: UUID!, $typeId: EveId!, $from: UTCDate!, $through
 
 Packaged generated operations cover price movers, supply, underpricing, traded value,
 and volume spikes in `features/market/nuxt/src/runtime/app/market-operations.graphql`.
-They contribute no frontend tab. See [metric definitions](intelligence-metrics.md) and
+Those five ranking operations require `market.manage`; item, profile, book, order, history,
+and mineral-history operations remain public. They contribute no frontend tab.
+See [metric definitions](intelligence-metrics.md) and
 [collection policy](intelligence-collection.md).

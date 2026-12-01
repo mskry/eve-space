@@ -79,6 +79,7 @@ export type MarketBook = {
   readonly profileRevision: Scalars['BigInteger']['output']
   readonly replacement: Maybe<MarketReplacement>
   readonly status: Scalars['String']['output']
+  readonly summary: Maybe<MarketWidgetBookSummary>
   readonly typeId: Scalars['EveId']['output']
 }
 
@@ -286,6 +287,8 @@ export type MarketIntelligenceMetrics = {
   readonly bestBidIsk: MarketIntelligenceMetric
   readonly daysSupply: MarketIntelligenceMetric
   readonly daysSupply10Percent: MarketIntelligenceMetric
+  readonly monthPriceChangePercent: MarketIntelligenceMetric
+  readonly quarterPriceChangePercent: MarketIntelligenceMetric
   readonly sellDepth: MarketIntelligenceMetric
   readonly sellDepth5Percent: MarketIntelligenceMetric
   readonly sellDepth10Percent: MarketIntelligenceMetric
@@ -296,6 +299,7 @@ export type MarketIntelligenceMetrics = {
   readonly weekPriceChangePercent: MarketIntelligenceMetric
   readonly weekTradedValueIsk: MarketIntelligenceMetric
   readonly weekVolumeSpike: MarketIntelligenceMetric
+  readonly yearPriceChangePercent: MarketIntelligenceMetric
 }
 
 export type MarketIntelligencePage = {
@@ -328,6 +332,8 @@ export type MarketIntelligenceSort =
   | 'bestBidIsk'
   | 'daysSupply'
   | 'daysSupply10Percent'
+  | 'monthPriceChangePercent'
+  | 'quarterPriceChangePercent'
   | 'sellDepth'
   | 'sellDepth5Percent'
   | 'sellDepth10Percent'
@@ -338,6 +344,7 @@ export type MarketIntelligenceSort =
   | 'weekPriceChangePercent'
   | 'weekTradedValueIsk'
   | 'weekVolumeSpike'
+  | 'yearPriceChangePercent'
 
 export type MarketObservation = {
   readonly expectedPages: Scalars['Int']['output']
@@ -403,6 +410,9 @@ export type MarketRead = {
   readonly orders: Maybe<MarketOrderPage>
   readonly profiles: Maybe<ReadonlyArray<MarketProfile>>
   readonly referencePrices: Maybe<MarketReferencePrices>
+  readonly widgetDefaultDashboard: MarketWidgetDefaultDashboard
+  readonly widgetPresetResult: MarketWidgetPresetResult
+  readonly widgetPresets: ReadonlyArray<MarketWidgetPreset>
 }
 
 export type MarketReadBookArgs = {
@@ -461,6 +471,11 @@ export type MarketReadReferencePricesArgs = {
   typeIds: ReadonlyArray<Scalars['EveId']['input']>
 }
 
+export type MarketReadWidgetPresetResultArgs = {
+  generationId: InputMaybe<Scalars['UUID']['input']>
+  presetId: Scalars['UUID']['input']
+}
+
 export type MarketReferencePrice = {
   readonly adjustedPriceIsk: Maybe<Scalars['Decimal']['output']>
   readonly averagePriceIsk: Maybe<Scalars['Decimal']['output']>
@@ -477,6 +492,89 @@ export type MarketReferencePrices = {
 export type MarketReplacement = {
   readonly attemptedAt: Scalars['UTCTime']['output']
   readonly status: Scalars['String']['output']
+}
+
+export type MarketWidgetBookSummary = {
+  readonly bestAskIsk: Maybe<Scalars['Decimal']['output']>
+  readonly bestBidIsk: Maybe<Scalars['Decimal']['output']>
+  readonly buyUnits5Percent: Scalars['BigInteger']['output']
+  readonly nullReason: Maybe<Scalars['String']['output']>
+  readonly observationId: Scalars['UUID']['output']
+  readonly observedAt: Scalars['UTCTime']['output']
+  readonly profileId: Scalars['UUID']['output']
+  readonly sellUnits5Percent: Scalars['BigInteger']['output']
+  readonly spreadIsk: Maybe<Scalars['Decimal']['output']>
+  readonly spreadPercent: Maybe<Scalars['Decimal']['output']>
+  readonly typeId: Scalars['EveId']['output']
+  readonly validatedAt: Scalars['UTCTime']['output']
+}
+
+export type MarketWidgetDefaultDashboard = {
+  readonly entries: ReadonlyArray<Scalars['UUID']['output']>
+  readonly revision: Scalars['BigInteger']['output']
+}
+
+export type MarketWidgetDefinition = {
+  readonly enabled: Scalars['Boolean']['output']
+  readonly kind: Scalars['String']['output']
+  readonly parameters: MarketWidgetParameters
+  readonly profileId: Scalars['UUID']['output']
+  readonly title: Scalars['String']['output']
+}
+
+export type MarketWidgetParameters = {
+  readonly availableColumns: Maybe<ReadonlyArray<MarketIntelligenceSort>>
+  readonly defaultColumns: Maybe<ReadonlyArray<MarketIntelligenceSort>>
+  readonly direction: Maybe<MarketIntelligenceDirection>
+  readonly first: Maybe<Scalars['Int']['output']>
+  readonly groupIds: Maybe<ReadonlyArray<Scalars['EveId']['output']>>
+  readonly includeStale: Maybe<Scalars['Boolean']['output']>
+  readonly minimumAverageDailyOrders: Maybe<Scalars['Decimal']['output']>
+  readonly minimumAverageDailyValueIsk: Maybe<Scalars['Decimal']['output']>
+  readonly minimumBaselineDays: Maybe<Scalars['Int']['output']>
+  readonly rowsPerSide: Maybe<Scalars['Int']['output']>
+  readonly sort: Maybe<MarketIntelligenceSort>
+  readonly typeId: Maybe<Scalars['EveId']['output']>
+  readonly typeIds: Maybe<ReadonlyArray<Scalars['EveId']['output']>>
+}
+
+export type MarketWidgetPreset = {
+  readonly definition: MarketWidgetDefinition
+  readonly presetId: Scalars['UUID']['output']
+  readonly revision: Scalars['BigInteger']['output']
+}
+
+export type MarketWidgetPresetResult = {
+  readonly currentPresetRevision: Maybe<Scalars['BigInteger']['output']>
+  readonly definition: Maybe<MarketWidgetDefinition>
+  readonly generation: Maybe<MarketIntelligenceGeneration>
+  readonly presetId: Scalars['UUID']['output']
+  readonly presetRevision: Maybe<Scalars['BigInteger']['output']>
+  readonly result: Maybe<MarketWidgetRankedResult>
+  readonly status: Scalars['String']['output']
+}
+
+export type MarketWidgetRankedResult = {
+  readonly generation: MarketIntelligenceGeneration
+  readonly omittedNullSortCount: Scalars['Int']['output']
+  readonly rowCount: Scalars['Int']['output']
+  readonly rows: ReadonlyArray<MarketWidgetRankedRow>
+  readonly total: Scalars['Int']['output']
+}
+
+export type MarketWidgetRankedResultRowsArgs = {
+  first?: InputMaybe<Scalars['Int']['input']>
+  offset?: InputMaybe<Scalars['Int']['input']>
+}
+
+export type MarketWidgetRankedRow = {
+  readonly bookSource: Maybe<MarketIntelligenceBookSource>
+  readonly groupId: Scalars['EveId']['output']
+  readonly groupIds: ReadonlyArray<Scalars['EveId']['output']>
+  readonly historySource: MarketIntelligenceHistorySource
+  readonly metrics: MarketIntelligenceMetrics
+  readonly name: Scalars['String']['output']
+  readonly typeId: Scalars['EveId']['output']
 }
 
 export type OwnedCharacter = {

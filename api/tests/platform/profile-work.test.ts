@@ -59,7 +59,7 @@ const reads = {
 const writes = {
   beginMarketObservation: vi.fn(),
   stageMarketPages: vi.fn(),
-  publishCollectedMarketObservation: vi.fn(),
+  publishMarketWidgetObservation: vi.fn(),
   recordMarketFailure: vi.fn(),
   recordMarketTypeFailure: vi.fn(),
   cleanupMarketObservations: vi.fn(),
@@ -107,7 +107,7 @@ beforeEach(() => {
   mocks.write.mockReturnValue(writes)
   writes.beginMarketObservation.mockResolvedValue({ outcome: 'started' })
   writes.stageMarketPages.mockResolvedValue({ outcome: 'staged' })
-  writes.publishCollectedMarketObservation.mockResolvedValue({
+  writes.publishMarketWidgetObservation.mockResolvedValue({
     outcome: 'published',
   })
   writes.recordMarketFailure.mockResolvedValue({ outcome: 'recorded' })
@@ -171,7 +171,7 @@ test('loads a current profile and publishes only a complete mapped observation',
       ],
     }),
   )
-  expect(writes.publishCollectedMarketObservation).toHaveBeenCalledOnce()
+  expect(writes.publishMarketWidgetObservation).toHaveBeenCalledOnce()
   expect(writes.storeMarketMetrics).toHaveBeenCalledWith(
     expect.objectContaining({
       typeId: 34,
@@ -194,7 +194,7 @@ test('continues a watched profile after an unchanged cached book without recordi
     cachedUntil: new Date(Date.now() + 300_000).toISOString(),
     stale: false,
   })
-  writes.publishCollectedMarketObservation
+  writes.publishMarketWidgetObservation
     .mockResolvedValueOnce({ outcome: 'unchanged' })
     .mockResolvedValueOnce({ outcome: 'published' })
   await expect(
@@ -202,7 +202,7 @@ test('continues a watched profile after an unchanged cached book without recordi
       resources: [resource],
     }),
   ).resolves.toBe('completed')
-  expect(writes.publishCollectedMarketObservation).toHaveBeenCalledTimes(2)
+  expect(writes.publishMarketWidgetObservation).toHaveBeenCalledTimes(2)
   expect(writes.recordMarketFailure).not.toHaveBeenCalled()
   expect(writes.recordMarketTypeFailure).not.toHaveBeenCalled()
   expect(writes.storeMarketMetrics).toHaveBeenCalledOnce()
@@ -223,7 +223,7 @@ test('closes admission before publication when the module is disabled in flight'
       resources: [resource],
     }),
   ).resolves.toBe('obsolete')
-  expect(writes.publishCollectedMarketObservation).not.toHaveBeenCalled()
+  expect(writes.publishMarketWidgetObservation).not.toHaveBeenCalled()
 })
 
 test('never begins staging when a page is unavailable or the gateway serves stale', async () => {
@@ -326,7 +326,7 @@ test('does not record an obsolete or cancelled profile result as a source failur
       resources: [resource],
     }),
   ).rejects.toThrow('This operation was aborted')
-  expect(writes.publishCollectedMarketObservation).not.toHaveBeenCalled()
+  expect(writes.publishMarketWidgetObservation).not.toHaveBeenCalled()
   expect(writes.recordMarketFailure).not.toHaveBeenCalled()
 })
 
@@ -337,7 +337,7 @@ test.each([undefined, 48582])(
       ...reads,
       listDueMarketHistoryCollectionProfiles: vi.fn(),
       listDueMarketIntelligenceReconciliations: vi.fn().mockResolvedValue([]),
-      selectMarketIntelligenceWork: vi.fn().mockResolvedValue({ kind: 'history' }),
+      selectMarketWidgetWork: vi.fn().mockResolvedValue({ kind: 'history' }),
       listDueMarketHistoryTargets: vi
         .fn()
         .mockImplementation(async ({ typeId }: { typeId?: number }) => [
@@ -419,7 +419,7 @@ test.each([undefined, 48582])(
         ],
       }),
     )
-    expect(writes.publishCollectedMarketObservation).not.toHaveBeenCalled()
+    expect(writes.publishMarketWidgetObservation).not.toHaveBeenCalled()
   },
 )
 
@@ -439,7 +439,7 @@ test.each([undefined, 48582])(
       persistence: {
         ...reads,
         listDueMarketIntelligenceReconciliations: vi.fn().mockResolvedValue([]),
-        selectMarketIntelligenceWork: vi.fn().mockResolvedValue({ kind: 'history' }),
+        selectMarketWidgetWork: vi.fn().mockResolvedValue({ kind: 'history' }),
         listDueMarketHistoryTargets: vi.fn().mockImplementation(async ({ typeId }) => [
           {
             regionId: 10000058,
@@ -513,10 +513,10 @@ test.each(['region', 'watched-types'] as const)(
           page.validatedAt === response.validatedAt && page.freshUntil === response.cachedUntil,
       ),
     ).toBe(true)
-    const published = writes.publishCollectedMarketObservation.mock.calls[0]![0].observationId
+    const published = writes.publishMarketWidgetObservation.mock.calls[0]![0].observationId
     expect(batches.every((batch) => batch.observationId === published)).toBe(true)
     expect(writes.storeMarketMetrics.mock.calls[0]![0].observationId).toBe(published)
-    expect(writes.publishCollectedMarketObservation).toHaveBeenCalledOnce()
+    expect(writes.publishMarketWidgetObservation).toHaveBeenCalledOnce()
   },
 )
 
@@ -545,7 +545,7 @@ test.each([
     )
     expect(outcome).toEqual(expected)
     expect(writes.stageMarketPages).toHaveBeenCalledOnce()
-    expect(writes.publishCollectedMarketObservation).not.toHaveBeenCalled()
+    expect(writes.publishMarketWidgetObservation).not.toHaveBeenCalled()
     expect(writes.storeMarketMetrics).not.toHaveBeenCalled()
   },
 )

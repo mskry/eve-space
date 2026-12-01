@@ -210,8 +210,16 @@ afterAll(async () => {
   await container?.stop()
 })
 
+// The anchor is the latest EVE trading day, which only rolls over at the 11:05 UTC history refresh.
+const anchorDate = (now = Date.now()) => {
+  const tradingDay = Date.parse(new Date(now - (11 * 60 + 5) * 60000).toISOString().slice(0, 10))
+  return new Date(tradingDay - 86400000).toISOString().slice(0, 10)
+}
+const daysBefore = (date: string, days: number) =>
+  new Date(Date.parse(date) - days * 86400000).toISOString().slice(0, 10)
 const history = (averageIsk = '20.00') => {
   const now = Date.now()
+  const anchor = anchorDate(now)
   return {
     profileId,
     expectedRevision: 1,
@@ -225,7 +233,7 @@ const history = (averageIsk = '20.00') => {
     freshUntil: new Date(now + 86400000).toISOString(),
     days: [
       {
-        date: new Date(now - 86400000).toISOString().slice(0, 10),
+        date: anchor,
         averageIsk,
         highIsk: averageIsk,
         lowIsk: averageIsk,
@@ -233,7 +241,7 @@ const history = (averageIsk = '20.00') => {
         orderCount: 8,
       },
       {
-        date: new Date(now - 2 * 86400000).toISOString().slice(0, 10),
+        date: daysBefore(anchor, 1),
         averageIsk: '10.00',
         highIsk: '10.00',
         lowIsk: '10.00',
@@ -287,7 +295,7 @@ const derive = async (
       coreData: { marketCatalogue },
       persistence: {
         ...store,
-        selectMarketIntelligenceWork: async () => ({ kind: 'derivation' as const }),
+        selectMarketWidgetWork: async () => ({ kind: 'derivation' as const }),
       },
       logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
     },
@@ -302,6 +310,9 @@ test('freezes complete bounded inputs, aggregates station book depth once, and a
   const generationId = await begin()
   const input = await store.readMarketIntelligenceInputPage({ profileId, profileRevision: 1 })
   expect(input?.rows).toHaveLength(100)
+  expect(input?.rows[0]?.metricsInput.windows.map((window) => window.windowDays)).toEqual([
+    7, 30, 90, 365,
+  ])
   expect(
     await store.beginMarketIntelligenceGeneration({
       ...fence,
@@ -366,6 +377,9 @@ test('freezes complete bounded inputs, aggregates station book depth once, and a
     history_scope: 'region',
     catalogue_revision: revision,
   })
+  const [anchor] =
+    await connection`select anchor_date::text as anchor_date from eve_module_market.market_intelligence_generations where generation_id=${generationId}`
+  expect(anchor?.anchor_date).toBe(anchorDate())
   const [output] =
     await connection`select metrics,book_source,history_source from eve_module_market.market_intelligence_outputs where generation_id=${generationId} and type_id=1000`
   expect(output?.metrics).toMatchObject({

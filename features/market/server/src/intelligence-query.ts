@@ -44,6 +44,18 @@ const input = z.strictObject({
 })
 export type IntelligenceQuery = z.infer<typeof input>
 
+export const intelligencePresetParameters = z
+  .strictObject(input.shape)
+  .omit({
+    profileId: true,
+    generationId: true,
+    after: true,
+  })
+  .extend({
+    typeIds: z.array(z.number().int().positive().safe()).max(100).default([]),
+    groupIds: z.array(z.number().int().positive().safe()).max(100).default([]),
+  })
+
 export const intelligenceQuery = <Value>(value: Value) => {
   const query = marketReadInput(input, value)
   const definition = marketIntelligenceMetricDefinitions().find(({ id }) => id === query.sort)!

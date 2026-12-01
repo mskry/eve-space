@@ -1,5 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm'
-import { db } from '../db/client.js'
+import { db, type DatabaseTransaction } from '../db/client.js'
 import {
   deploymentSettings,
   organizationAccountCompliance,
@@ -10,8 +10,9 @@ import { recomputeOrganizationAccountCompliance } from './compliance.js'
 
 const selectOrganizationSessionContext = async (
   userId: string,
+  database: DatabaseTransaction | typeof db,
 ): Promise<{ context: OrganizationSessionContext; projected: boolean }> => {
-  const [organization] = await db
+  const [organization] = await database
     .select({
       accessValidUntil: organizationAccountCompliance.accessValidUntil,
       evidenceFreshness: organizationAccountCompliance.evidenceFreshness,
@@ -35,7 +36,7 @@ const selectOrganizationSessionContext = async (
     )
     .where(eq(deploymentSettings.id, 1))
   if (!organization) throw new Error('Deployment organization is not configured')
-  const [block] = await db
+  const [block] = await database
     .select({ blockId: organizationMemberBlocks.blockId })
     .from(organizationMemberBlocks)
     .where(
@@ -61,17 +62,22 @@ const selectOrganizationSessionContext = async (
 
 export const loadOrganizationSessionContext = async (
   userId: string,
+  transaction?: DatabaseTransaction,
 ): Promise<OrganizationSessionContext> => {
-  let selected = await selectOrganizationSessionContext(userId)
+  const database = transaction ?? db
+  let selected = await selectOrganizationSessionContext(userId, database)
   const now = new Date()
   if (!selected.projected || isComplianceProjectionDue(selected.context, now)) {
-    await recomputeOrganizationAccountCompliance({
-      deploymentId: 1,
-      now,
-      organizationVersion: selected.context.organizationVersion,
-      userId,
-    })
-    selected = await selectOrganizationSessionContext(userId)
+    await recomputeOrganizationAccountCompliance(
+      {
+        deploymentId: 1,
+        now,
+        organizationVersion: selected.context.organizationVersion,
+        userId,
+      },
+      transaction,
+    )
+    selected = await selectOrganizationSessionContext(userId, database)
   }
   return selected.context
 }

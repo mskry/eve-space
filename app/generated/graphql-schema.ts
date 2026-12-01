@@ -1,2 +1,2 @@
 export const graphqlSchemaFingerprint =
-  '4adf6b274e370cb4df593458ccadea3169cca63f019ac0755b070b8af87cab9a'
+  '6963f4991aaee37ea5cfb5ea34dc59abc5b55debf6dec3a4b9467fd0bac66c05'

@@ -1,7 +1,7 @@
 import type { PlatformAuthorizedOrganizationContext } from '@eve-space/platform-module-contract/server'
 import type { PlatformInstalledOrganizationContributionAuthorization } from '@eve-space/platform-module-contract/installed'
 import { and, eq, isNull } from 'drizzle-orm'
-import { db } from '../db/client.js'
+import { db, type DatabaseTransaction } from '../db/client.js'
 import { organizationRoleGrants } from '../db/schema.js'
 import {
   resolveOrganizationEntitlementScope,
@@ -18,12 +18,13 @@ export type OrganizationContributionAuthorizationResult =
       readonly reason: 'blocked' | 'compliance' | 'audience' | 'permission'
     }
 
-export async function authorizeOrganizationContribution(
+export const authorizeOrganizationContribution = async (
   userId: string,
   organization: OrganizationSessionContext,
   declaration: PlatformInstalledOrganizationContributionAuthorization,
   now = new Date(),
-): Promise<OrganizationContributionAuthorizationResult> {
+  transaction?: DatabaseTransaction,
+): Promise<OrganizationContributionAuthorizationResult> => {
   if (organization.blocked) {
     return { authorized: false, reason: 'blocked' }
   }
@@ -41,6 +42,7 @@ export async function authorizeOrganizationContribution(
       organization.organizationVersion,
       declaration.audience,
       now,
+      transaction ?? db,
     ))
   ) {
     return { authorized: false, reason: 'audience' }
@@ -50,6 +52,7 @@ export async function authorizeOrganizationContribution(
     userId,
     now,
     organization.organizationVersion,
+    transaction,
   )
   if (!hasRequiredPermissions(permissions.modules, declaration)) {
     return { authorized: false, reason: 'permission' }
@@ -69,12 +72,13 @@ export async function authorizeOrganizationContribution(
   }
 }
 
-export async function authorizeOrganizationReviewerContribution(
+export const authorizeOrganizationReviewerContribution = async (
   userId: string,
   organization: OrganizationSessionContext,
   declaration: PlatformInstalledOrganizationContributionAuthorization,
   now = new Date(),
-): Promise<OrganizationContributionAuthorizationResult> {
+  transaction?: DatabaseTransaction,
+): Promise<OrganizationContributionAuthorizationResult> => {
   if (organization.blocked) {
     return { authorized: false, reason: 'blocked' }
   }
@@ -91,6 +95,7 @@ export async function authorizeOrganizationReviewerContribution(
       organization.organizationVersion,
       declaration.audience,
       now,
+      transaction ?? db,
     ))
   ) {
     return { authorized: false, reason: 'audience' }
@@ -100,6 +105,7 @@ export async function authorizeOrganizationReviewerContribution(
     userId,
     now,
     organization.organizationVersion,
+    transaction,
   )
   if (!hasRequiredPermissions(permissions.modules, declaration)) {
     return { authorized: false, reason: 'permission' }
@@ -134,12 +140,13 @@ async function hasOrganizationAudienceAuthority(
   organizationVersion: number,
   audience: 'hr' | 'director',
   now: Date,
+  database: DatabaseTransaction | typeof db,
 ) {
   if (audience === 'hr') {
-    return hasExplicitHrAuthority(userId, organizationVersion)
+    return hasExplicitHrAuthority(userId, organizationVersion, database)
   }
   const authority = await loadEffectiveOrganizationAuthority(
-    db,
+    database,
     organizationVersion,
     userId,
     'read-continuity',
@@ -153,9 +160,10 @@ async function hasOrganizationReviewerAuthority(
   organizationVersion: number,
   audience: 'hr' | 'director',
   now: Date,
+  database: DatabaseTransaction | typeof db,
 ) {
   const authority = await loadEffectiveOrganizationAuthority(
-    db,
+    database,
     organizationVersion,
     userId,
     'read-continuity',
@@ -164,11 +172,15 @@ async function hasOrganizationReviewerAuthority(
   if (audience === 'director') {
     return authority.director
   }
-  return authority.director || (await hasExplicitHrAuthority(userId, organizationVersion))
+  return authority.director || (await hasExplicitHrAuthority(userId, organizationVersion, database))
 }
 
-async function hasExplicitHrAuthority(userId: string, organizationVersion: number) {
-  const [grant] = await db
+async function hasExplicitHrAuthority(
+  userId: string,
+  organizationVersion: number,
+  database: DatabaseTransaction | typeof db,
+) {
+  const [grant] = await database
     .select({ grantId: organizationRoleGrants.grantId })
     .from(organizationRoleGrants)
     .where(

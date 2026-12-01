@@ -17,7 +17,7 @@ const coverage = z.strictObject({
   observedDays: z.number().int().min(0).max(365),
 })
 const windowInput = z.strictObject(coverage.shape).extend({
-  windowDays: z.union([z.literal(7), z.literal(30), z.literal(365)]),
+  windowDays: z.union([z.literal(7), z.literal(30), z.literal(90), z.literal(365)]),
   volume: intelligenceQuantity,
   orderCount: intelligenceQuantity,
   estimatedValueCents: intelligenceQuantity,
@@ -31,7 +31,8 @@ const bookInput = z.strictObject({
 })
 export const intelligenceMetricInput = z.strictObject({
   sourceState: intelligenceSourceState,
-  windows: z.array(windowInput).length(3),
+  // Generations started before the 90-date window existed carry only the 7, 30 and 365 windows.
+  windows: z.array(windowInput).min(3).max(4),
   anchor: z
     .strictObject({ averageIsk: intelligenceDecimalValue, volume: intelligenceQuantity })
     .nullable(),
@@ -54,6 +55,9 @@ export const intelligenceMetrics = z.strictObject({
   baselineMonthIsk: intelligenceMetric,
   baselineYearIsk: intelligenceMetric,
   weekPriceChangePercent: intelligenceMetric,
+  monthPriceChangePercent: intelligenceMetric,
+  quarterPriceChangePercent: intelligenceMetric,
+  yearPriceChangePercent: intelligenceMetric,
   underpriceMonthPercent: intelligenceMetric,
   underpriceYearPercent: intelligenceMetric,
   anchorTradedValueIsk: intelligenceMetric,
@@ -72,6 +76,43 @@ export const intelligenceMetrics = z.strictObject({
   daysSupply: intelligenceMetric,
   daysSupply10Percent: intelligenceMetric,
 })
+
+/** Period price changes added after the first published generations, with their window sizes. */
+export const intelligencePeriodPriceChanges = {
+  monthPriceChangePercent: 30,
+  quarterPriceChangePercent: 90,
+  yearPriceChangePercent: 365,
+} as const
+const storedPeriodPriceChange = z.optional(z.nullable(intelligenceMetric))
+const unavailablePeriodPriceChange = (windowDays: IntelligenceWindowDays): IntelligenceMetric => ({
+  value: null,
+  numerator: null,
+  denominator: null,
+  nullReason: 'SOURCE_UNAVAILABLE',
+  observedDays: null,
+  windowDays,
+  complete: null,
+})
+/** Stored outputs from older generations read the newer period metrics as unavailable, not zero. */
+export const storedIntelligenceMetrics = z
+  .strictObject(intelligenceMetrics.shape)
+  .extend({
+    monthPriceChangePercent: storedPeriodPriceChange,
+    quarterPriceChangePercent: storedPeriodPriceChange,
+    yearPriceChangePercent: storedPeriodPriceChange,
+  })
+  .transform((metrics) => ({
+    ...metrics,
+    monthPriceChangePercent:
+      metrics.monthPriceChangePercent ??
+      unavailablePeriodPriceChange(intelligencePeriodPriceChanges.monthPriceChangePercent),
+    quarterPriceChangePercent:
+      metrics.quarterPriceChangePercent ??
+      unavailablePeriodPriceChange(intelligencePeriodPriceChanges.quarterPriceChangePercent),
+    yearPriceChangePercent:
+      metrics.yearPriceChangePercent ??
+      unavailablePeriodPriceChange(intelligencePeriodPriceChanges.yearPriceChangePercent),
+  }))
 
 export type IntelligenceWindowInput = Readonly<z.infer<typeof windowInput>>
 export type IntelligenceWindowDays = IntelligenceWindowInput['windowDays']

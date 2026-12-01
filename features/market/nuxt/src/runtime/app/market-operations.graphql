@@ -210,6 +210,7 @@ fragment MarketIntelligenceMetricFields on MarketIntelligenceMetric {
   windowDays
   complete
 }
+# Ranking operations require current organization admission with market.manage.
 query MarketPriceMovers($profileId: UUID!, $after: String) {
   market {
     intelligence(
@@ -364,6 +365,298 @@ query MarketVolumeSpikes($profileId: UUID!, $after: String) {
           }
         }
       }
+    }
+  }
+}
+
+fragment MarketWidgetDefinitionFields on MarketWidgetDefinition {
+  profileId
+  title
+  kind
+  enabled
+  parameters {
+    typeId
+    rowsPerSide
+    typeIds
+    groupIds
+    first
+    minimumAverageDailyValueIsk
+    minimumAverageDailyOrders
+    minimumBaselineDays
+    includeStale
+    sort
+    direction
+    availableColumns
+    defaultColumns
+  }
+}
+query MarketWidgetLibrary {
+  market {
+    widgetPresets {
+      presetId
+      revision
+      definition {
+        profileId
+        title
+        kind
+        enabled
+      }
+    }
+    widgetDefaultDashboard {
+      revision
+      entries
+    }
+  }
+}
+query MarketWidgetResult($presetId: UUID!, $generationId: UUID, $offset: Int = 0) {
+  market {
+    widgetPresetResult(presetId: $presetId, generationId: $generationId) {
+      presetId
+      status
+      currentPresetRevision
+      presetRevision
+      definition {
+        ...MarketWidgetDefinitionFields
+      }
+      generation {
+        ...MarketIntelligenceGenerationFields
+      }
+      result {
+        total
+        omittedNullSortCount
+        rowCount
+        generation {
+          ...MarketIntelligenceGenerationFields
+        }
+        rows(first: 25, offset: $offset) {
+          typeId
+          groupId
+          name
+          historySource {
+            state
+            validatedAt
+            freshUntil
+            contentRevision
+            lastAttemptAt
+            lastFailureClass
+          }
+          bookSource {
+            observationId
+            observedAt
+            validatedAt
+            freshUntil
+          }
+          metrics {
+            baselineWeekIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            baselineMonthIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            baselineYearIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            weekPriceChangePercent {
+              ...MarketIntelligenceMetricFields
+            }
+            monthPriceChangePercent {
+              ...MarketIntelligenceMetricFields
+            }
+            quarterPriceChangePercent {
+              ...MarketIntelligenceMetricFields
+            }
+            yearPriceChangePercent {
+              ...MarketIntelligenceMetricFields
+            }
+            underpriceMonthPercent {
+              ...MarketIntelligenceMetricFields
+            }
+            underpriceYearPercent {
+              ...MarketIntelligenceMetricFields
+            }
+            anchorTradedValueIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            weekTradedValueIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            averageDailyValueIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            averageDailyOrders {
+              ...MarketIntelligenceMetricFields
+            }
+            anchorVolumeSpike {
+              ...MarketIntelligenceMetricFields
+            }
+            weekVolumeSpike {
+              ...MarketIntelligenceMetricFields
+            }
+            bestBidIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            bestAskIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            spreadIsk {
+              ...MarketIntelligenceMetricFields
+            }
+            spreadPercent {
+              ...MarketIntelligenceMetricFields
+            }
+            sellDepth {
+              ...MarketIntelligenceMetricFields
+            }
+            sellDepth5Percent {
+              ...MarketIntelligenceMetricFields
+            }
+            sellDepth10Percent {
+              ...MarketIntelligenceMetricFields
+            }
+            daysSupply {
+              ...MarketIntelligenceMetricFields
+            }
+            daysSupply10Percent {
+              ...MarketIntelligenceMetricFields
+            }
+          }
+        }
+      }
+    }
+  }
+}
+query MarketWidgetBook($profileId: UUID!, $typeId: EveId!) {
+  market {
+    book(profileId: $profileId, typeId: $typeId) {
+      profileId
+      typeId
+      profileRevision
+      status
+      observation {
+        ...MarketObservationFields
+      }
+      summary {
+        observationId
+        profileId
+        typeId
+        observedAt
+        validatedAt
+        bestAskIsk
+        bestBidIsk
+        spreadIsk
+        spreadPercent
+        sellUnits5Percent
+        buyUnits5Percent
+        nullReason
+      }
+    }
+  }
+}
+query MarketWidgetOrders($profileId: UUID!, $typeId: EveId!, $observationId: UUID!, $first: Int!) {
+  market {
+    sell: orders(
+      profileId: $profileId
+      typeId: $typeId
+      observationId: $observationId
+      side: sell
+      first: $first
+    ) {
+      ...MarketOrderPageFields
+    }
+    buy: orders(
+      profileId: $profileId
+      typeId: $typeId
+      observationId: $observationId
+      side: buy
+      first: $first
+    ) {
+      ...MarketOrderPageFields
+    }
+  }
+}
+query MarketWidgetItem($profileId: UUID!, $typeId: EveId!) {
+  market {
+    intelligenceItem(profileId: $profileId, typeId: $typeId) {
+      status
+      generation {
+        ...MarketIntelligenceGenerationFields
+      }
+      row {
+        name
+        metrics {
+          baselineWeekIsk {
+            ...MarketIntelligenceMetricFields
+          }
+          baselineMonthIsk {
+            ...MarketIntelligenceMetricFields
+          }
+          baselineYearIsk {
+            ...MarketIntelligenceMetricFields
+          }
+          bestAskIsk {
+            ...MarketIntelligenceMetricFields
+          }
+          bestBidIsk {
+            ...MarketIntelligenceMetricFields
+          }
+        }
+      }
+    }
+    history(profileId: $profileId, typeId: $typeId) {
+      profileId
+      typeId
+      days {
+        date
+        averageIsk
+        highIsk
+        lowIsk
+        volume
+        orderCount
+      }
+    }
+    referencePrices(typeIds: [$typeId]) {
+      rows {
+        typeId
+        adjustedPriceIsk
+        averagePriceIsk
+        sourceHour
+        validatedAt
+      }
+    }
+  }
+}
+query MarketWidgetPreview($input: MarketIntelligenceInput!) {
+  market {
+    intelligence(input: $input) {
+      generation {
+        ...MarketIntelligenceGenerationFields
+      }
+      total
+      omittedNullSortCount
+      rows {
+        typeId
+        name
+        metrics {
+          bestAskIsk {
+            ...MarketIntelligenceMetricFields
+          }
+          averageDailyValueIsk {
+            ...MarketIntelligenceMetricFields
+          }
+          averageDailyOrders {
+            ...MarketIntelligenceMetricFields
+          }
+        }
+      }
+    }
+  }
+}
+query MarketWidgetDefinitions {
+  market {
+    intelligenceMetricDefinitions {
+      id
+      formula
+      unit
     }
   }
 }
