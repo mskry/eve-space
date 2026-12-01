@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import {
   marketHistoryResource,
-  readMarketIntelligencePageOperation,
   saveMarketWidgetPresetOperation,
+  stageMarketIntelligenceOutputsOperation,
 } from '@eve-space/market-server'
 import { bindPlatformPersistenceOperation } from '@eve-space/platform-module-server'
 import postgres from 'postgres'
@@ -106,8 +106,7 @@ const publish = async (generationId = randomUUID()) => {
   }
   const metrics = Object.fromEntries(
     Object.keys(
-      readMarketIntelligencePageOperation.outputSchema.unwrap().shape.rows.element.shape.row.shape
-        .metrics.out.shape,
+      stageMarketIntelligenceOutputsOperation.inputSchema.shape.rows.element.shape.metrics.shape,
     ).map((key) => [key, metric]),
   )
   const values = Object.fromEntries(Object.keys(metrics).map((key) => [key, metric.value]))
