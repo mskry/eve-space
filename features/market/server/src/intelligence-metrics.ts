@@ -174,7 +174,12 @@ export const deriveMarketIntelligenceMetrics = (
 ): IntelligenceMetrics => {
   const week = checkedWindow(input, 7)
   const month = checkedWindow(input, 30)
+  const quarter = input.windows.some((entry) => entry.windowDays === 90)
+    ? checkedWindow(input, 90)
+    : null
   const year = checkedWindow(input, 365)
+  const anchorChange = (window: IntelligenceWindowInput) =>
+    priceComparison(input, window, input.anchor?.averageIsk ?? null, 'NO_ANCHOR')
   const anchorVolume = input.anchor
     ? { numerator: BigInt(input.anchor.volume), denominator: 1n }
     : null
@@ -182,12 +187,12 @@ export const deriveMarketIntelligenceMetrics = (
     baselineWeekIsk: baselineMetric(input, week),
     baselineMonthIsk: baselineMetric(input, month),
     baselineYearIsk: baselineMetric(input, year),
-    weekPriceChangePercent: priceComparison(
-      input,
-      week,
-      input.anchor?.averageIsk ?? null,
-      'NO_ANCHOR',
-    ),
+    weekPriceChangePercent: anchorChange(week),
+    monthPriceChangePercent: anchorChange(month),
+    quarterPriceChangePercent: quarter
+      ? anchorChange(quarter)
+      : metric(null, 'SOURCE_UNAVAILABLE', { windowDays: 90, observedDays: 0 }),
+    yearPriceChangePercent: anchorChange(year),
     underpriceMonthPercent: priceComparison(
       input,
       month,

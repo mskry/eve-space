@@ -9,8 +9,8 @@ const sha256Pattern = /^[0-9a-f]{64}$/
 const initialManifestLength = 1
 const initialTailSequence = 1
 const initialManifestSha256 = '8ea247ed3f0f99633c9778959dd56b38b219adb6bb2f7f2be0876ce01d6d73b1'
-const acceptedManifestLength = 21
-const acceptedManifestSha256 = '8bb8b1c93cf217ba2b0bde964028d9b6bef22cd1901769c2b8fb4df528b26daa'
+const acceptedManifestLength = 22
+const acceptedManifestSha256 = '0eab482bfc0ddaec5518fe5136337f6e112ec036b64ea58ec9e0bd74c89df333'
 
 export interface CoreMigrationIdentity {
   readonly name: string
@@ -43,6 +43,7 @@ export const activeCoreMigrationManifest = defineManifest(`
 019_market_group_icon.sql 2b1cd7be615d42293c26b613f041d19a8dc54271dbf4adfa72240c1fd36a8f41
 020_sde_solar_system_region.sql f935fcb56a586cf9660f50e7807a848b31cd0c0cc4bae63c8988759b06605b8a
 021_inventory_access_audit.sql e52457f012f7b15f4550b39c42db78ac48dfa07c4280ac672e47a149c64b68c8
+022_module_configuration_audit.sql e7c8a432e04b3ca9507d75f91061d80d365037521d10d6b9f9211798cd48cbd4
 `)
 
 export const latestCoreMigrationName = activeCoreMigrationManifest.at(-1)!.name

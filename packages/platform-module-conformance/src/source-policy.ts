@@ -16,8 +16,10 @@ const nuxtRuntimePackages = new Set([
   '@nuxt/kit',
   '@nuxt/schema',
   '@pinia/colada',
+  'echarts',
   'fuse.js',
   'vue',
+  'vue-echarts',
 ])
 const exactServerRuntimeImports = new Set([
   '@eve-space/core-eve-projections/assets',
@@ -47,9 +49,14 @@ const exactNuxtRuntimeImports = new Set([
   '@nuxt/kit',
   '@nuxt/schema',
   '@pinia/colada',
+  'echarts/core',
+  'echarts/charts',
+  'echarts/components',
+  'echarts/renderers',
   'fuse.js/worker',
   'fuse.js/worker-script?url',
   'vue',
+  'vue-echarts',
 ])
 const sharedDevelopmentPackages = new Set([
   '@types/node',

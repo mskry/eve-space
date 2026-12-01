@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import type { IntelligenceMetricInput } from '../src/intelligence-representation.js'
 import { deriveMarketIntelligenceMetrics } from '../src/intelligence-metrics.js'
+import { storedIntelligenceMetrics } from '../src/intelligence-representation.js'
 
 const input = (): IntelligenceMetricInput => ({
   sourceState: 'supplied',
@@ -189,4 +190,54 @@ test('unavailable legacy anchors outside the active price contract cannot stop b
   })
   expect(metrics.anchorTradedValueIsk.nullReason).toBe('SOURCE_UNAVAILABLE')
   expect(metrics.bestAskIsk.value).toBe('10.000000')
+})
+
+test('period price changes compare the anchor with 30-, 90- and 365-date baselines', () => {
+  const base = input()
+  const metrics = deriveMarketIntelligenceMetrics({
+    ...base,
+    windows: [
+      ...base.windows,
+      {
+        windowDays: 90,
+        observedDays: 6,
+        volume: '80',
+        orderCount: '20',
+        estimatedValueCents: '120000',
+      },
+    ],
+  })
+  expect(metrics.monthPriceChangePercent).toMatchObject({ value: '0.000000', windowDays: 30 })
+  expect(metrics.quarterPriceChangePercent).toMatchObject({
+    value: '33.333333',
+    observedDays: 6,
+    windowDays: 90,
+    complete: false,
+  })
+  expect(metrics.yearPriceChangePercent).toMatchObject({ value: '-20.000000', windowDays: 365 })
+  expect(
+    deriveMarketIntelligenceMetrics({ ...base, anchor: null }).monthPriceChangePercent.nullReason,
+  ).toBe('NO_ANCHOR')
+})
+
+test('generations frozen before the 90-date window read the quarterly change as unavailable', () => {
+  const metrics = deriveMarketIntelligenceMetrics(input())
+  expect(metrics.quarterPriceChangePercent).toMatchObject({
+    value: null,
+    nullReason: 'SOURCE_UNAVAILABLE',
+    windowDays: 90,
+  })
+  const {
+    monthPriceChangePercent: _month,
+    quarterPriceChangePercent: _quarter,
+    yearPriceChangePercent: _year,
+    ...stored
+  } = metrics
+  const read = storedIntelligenceMetrics.parse(stored)
+  expect(read.yearPriceChangePercent).toMatchObject({
+    value: null,
+    nullReason: 'SOURCE_UNAVAILABLE',
+    windowDays: 365,
+  })
+  expect(read.weekPriceChangePercent).toEqual(metrics.weekPriceChangePercent)
 })

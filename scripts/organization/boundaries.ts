@@ -64,6 +64,7 @@ const modulesByTier = {
   ],
   entry: ['alliance-executor-repair', 'compliance-repair', 'group-rule-repair'],
   observability: [
+    'module-configuration-audit',
     'inventory-access-audit',
     'audit',
     'audit-history',
@@ -87,6 +88,7 @@ const modulesByTier = {
     'rule-policy',
   ],
   service: [
+    'local-market-management',
     'effective-authority',
     'group-assignment-expiry',
     'group-compliance',

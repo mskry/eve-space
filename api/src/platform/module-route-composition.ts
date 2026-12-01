@@ -27,6 +27,8 @@ import {
   type OrganizationSensitiveAccessReason,
 } from '../db/schema.js'
 import { privateNoStore } from '../http/private-response.js'
+import { createModuleReadGuard } from './read-admission.js'
+import { withModuleConfigurationAuthority } from './module-configuration-context.js'
 import { zValidator } from '../http/validation.js'
 import { recordDiagnostic } from '../logging.js'
 import { findSession } from '../auth/session-store.js'
@@ -44,6 +46,7 @@ import {
 import { requireInstalledModuleEnabled } from '../middleware/module-enablement.js'
 import { loadOrganizationSession } from '../middleware/organization-session.js'
 import { loadOrganizationSessionContext } from '../organization/session-context.js'
+import { hasLocalMarketManagementAccess } from '../organization/local-market-management.js'
 import { characterIdParams, loadOwnedCharacter } from '../middleware/owned-character.js'
 import {
   loadOrganizationReviewerTarget,
@@ -120,6 +123,42 @@ function composeAuthenticatedSessionModuleRoute<
         : requireModuleOrganizationAuthorization(organization),
     )
     .use('*', exposeAuthenticatedSessionModuleContext(moduleId, organization.sectionId))
+    .use(
+      '*',
+      createMiddleware<ModuleOrganizationAuthorizationEnv>(async (context, next) => {
+        if (organization.audience !== 'member') return next()
+        const binding = {
+          policy: {
+            moduleId,
+            contributionId: 'configuration',
+            readId: 'configuration',
+            sectionId: organization.sectionId,
+            strategy: 'organization-member' as const,
+            organization,
+          },
+          userId: context.var.session!.userId,
+          organization: context.var.moduleOrganizationAuthorization!,
+          owned: null,
+        }
+        const guard = createModuleReadGuard(binding, async () => {
+          const cookie = readAuthCookie(context, sessionCookie)
+          return cookie ? findSession(cookie) : null
+        })
+        await withModuleConfigurationAuthority(
+          {
+            moduleId,
+            actorUserId: context.var.session!.userId,
+            organizationVersion: binding.organization.organizationVersion,
+            developmentOverride:
+              moduleId === 'market' &&
+              organization.requiredPermission === 'market.manage' &&
+              hasLocalMarketManagementAccess(context.var.session!.userId, context.var.organization),
+            assertCurrent: (transaction) => guard.assertCurrent(undefined, transaction),
+          },
+          next,
+        )
+      }),
+    )
     .route('/', route)
 }
 

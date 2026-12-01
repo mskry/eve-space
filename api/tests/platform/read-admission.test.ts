@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { env } from '../../src/env.js'
 
 const boundary = vi.hoisted(() => ({
   enabled: vi.fn(),
@@ -135,7 +136,7 @@ describe('shared module read policy', () => {
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual(admission.binding.organization)
     expect(admission.binding.organization?.organizationVersion).toBe(7)
-    expect(boundary.permissions).toHaveBeenCalledWith('user-a', expect.any(Date), 7)
+    expect(boundary.permissions).toHaveBeenCalledWith('user-a', expect.any(Date), 7, undefined)
     expect(
       Object.isFrozen(admission.binding.policy.organization?.additionalRequiredPermissions),
     ).toBe(true)
@@ -274,5 +275,99 @@ describe('shared module read policy', () => {
     await expect(
       createModuleReadGuard(admission.binding, async () => session).assertCurrent(),
     ).rejects.toBeInstanceOf(ReadAdmissionError)
+  })
+})
+
+describe('local Market management admission', () => {
+  const originalMode = env.NODE_ENV
+  const originalUser = env.LOCAL_MARKET_MANAGEMENT_USER_ID
+  const marketPolicy: ModuleReadPolicy = {
+    moduleId: 'market',
+    contributionId: 'configuration',
+    readId: 'configuration',
+    strategy: 'organization-member',
+    organization: {
+      moduleId: 'market',
+      publisherPackage: '@eve-space/market-manifest',
+      audience: 'member',
+      requiredPermission: 'market.manage',
+    },
+  }
+  beforeEach(() => {
+    env.NODE_ENV = 'development'
+    env.LOCAL_MARKET_MANAGEMENT_USER_ID = session.userId
+    boundary.organization.mockResolvedValue({
+      ...organization,
+      state: 'suspended',
+      accessValidUntil: null,
+    })
+    boundary.permissions.mockResolvedValue({ modules: [], services: [] })
+  })
+  afterEach(() => {
+    env.NODE_ENV = originalMode
+    env.LOCAL_MARKET_MANAGEMENT_USER_ID = originalUser
+  })
+  it('admits only public Market management without granting another organization read', async () => {
+    const admission = await admitModuleRead(marketPolicy, session)
+    expect(admission.admitted).toBe(true)
+    expect((await admitModuleRead(policy, session)).admitted).toBe(false)
+    expect((await admitModuleRead(marketPolicy, null)).admitted).toBe(false)
+    expect(
+      (await admitModuleRead(marketPolicy, { ...session, userId: 'other-user' })).admitted,
+    ).toBe(false)
+    for (const variant of [
+      { ...marketPolicy.organization!, moduleId: 'other' },
+      { ...marketPolicy.organization!, requiredPermission: 'market.structure.read' },
+      { ...marketPolicy.organization!, audience: 'director' as const },
+      { ...marketPolicy.organization!, additionalRequiredPermissions: ['market.structure.read'] },
+    ]) {
+      expect(
+        (
+          await admitModuleRead(
+            { ...marketPolicy, moduleId: variant.moduleId, organization: variant },
+            session,
+          )
+        ).admitted,
+      ).toBe(false)
+    }
+  })
+  it('retains enablement, blocks and production denial', async () => {
+    boundary.enabled.mockResolvedValue(false)
+    expect((await admitModuleRead(marketPolicy, session)).admitted).toBe(false)
+    boundary.enabled.mockResolvedValue(true)
+    boundary.organization.mockResolvedValue({ ...organization, blocked: true })
+    expect((await admitModuleRead(marketPolicy, session)).admitted).toBe(false)
+    boundary.organization.mockResolvedValue({
+      ...organization,
+      state: 'suspended',
+      accessValidUntil: null,
+    })
+    env.NODE_ENV = 'production'
+    expect((await admitModuleRead(marketPolicy, session)).admitted).toBe(false)
+  })
+  it('rechecks the live user, organization version and override removal before releasing data', async () => {
+    const admission = await admitModuleRead(marketPolicy, session)
+    if (!admission.admitted) throw new Error('Expected local admission')
+    let current: typeof session | null = session
+    const guard = createModuleReadGuard(admission.binding, async () => current)
+    await expect(guard.assertCurrent()).resolves.toBeUndefined()
+    current = null
+    await expect(guard.assertCurrent()).rejects.toMatchObject({
+      denial: { body: { code: 'AUTH_REQUIRED' } },
+    })
+    current = session
+    boundary.organization.mockResolvedValue({ ...organization, organizationVersion: 8 })
+    await expect(guard.assertCurrent()).rejects.toMatchObject({
+      denial: { body: { code: 'READ_AUTHORIZATION_CHANGED' } },
+    })
+    boundary.organization.mockResolvedValue({
+      ...organization,
+      state: 'suspended',
+      accessValidUntil: null,
+    })
+    env.LOCAL_MARKET_MANAGEMENT_USER_ID = undefined
+    await expect(guard.assertCurrent()).rejects.toMatchObject({
+      denial: { body: { code: 'ORGANIZATION_COMPLIANCE_REQUIRED' } },
+    })
   })
 })

@@ -30,8 +30,10 @@
     "@nuxt/kit": "catalog:",
     "@nuxt/schema": "catalog:",
     "@pinia/colada": "catalog:",
+    "echarts": "catalog:",
     "fuse.js": "catalog:",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "vue-echarts": "catalog:"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "catalog:vitest4",

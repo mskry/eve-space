@@ -3,7 +3,9 @@ import type { PlatformInstalledOrganizationContributionAuthorization } from '@ev
 import { sessionAdmissionDenial } from '../auth/read-admission.js'
 import type { ReadAdmissionDenial } from '../auth/read-policy.js'
 import type { SessionAccount } from '../auth/session-store.js'
+import type { DatabaseTransaction } from '../db/client.js'
 import type { OrganizationSessionContext } from './access-policy.js'
+import { hasLocalMarketManagementAccess } from './local-market-management.js'
 import {
   authorizeOrganizationContribution,
   authorizeOrganizationReviewerContribution,
@@ -83,13 +85,44 @@ export const admitOrganizationRead = async (
   organization: OrganizationSessionContext | null,
   declaration: PlatformInstalledOrganizationContributionAuthorization,
   reviewer = false,
+  transaction?: DatabaseTransaction,
 ): Promise<OrganizationReadAdmission> => {
   const denial = sessionAdmissionDenial(session)
   if (denial) return denial
   if (!organization) return organizationDenial(null, declaration, 'compliance', reviewer)
+  if (
+    !reviewer &&
+    declaration.moduleId === 'market' &&
+    declaration.publisherPackage === '@eve-space/market-manifest' &&
+    declaration.audience === 'member' &&
+    declaration.requiredPermission === 'market.manage' &&
+    !declaration.additionalRequiredPermissions?.length &&
+    hasLocalMarketManagementAccess(session!.userId, organization)
+  )
+    return {
+      admitted: true,
+      organization: Object.freeze({
+        organizationVersion: organization.organizationVersion,
+        audience: 'member',
+        requiredPermission: 'market.manage',
+        entitlementScope: 'all',
+      }),
+    }
   const authorization = reviewer
-    ? await authorizeOrganizationReviewerContribution(session!.userId, organization, declaration)
-    : await authorizeOrganizationContribution(session!.userId, organization, declaration)
+    ? await authorizeOrganizationReviewerContribution(
+        session!.userId,
+        organization,
+        declaration,
+        undefined,
+        transaction,
+      )
+    : await authorizeOrganizationContribution(
+        session!.userId,
+        organization,
+        declaration,
+        undefined,
+        transaction,
+      )
   if (!authorization.authorized)
     return {
       ...organizationDenial(organization, declaration, authorization.reason, reviewer),

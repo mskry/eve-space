@@ -5,6 +5,7 @@ import { isTransportDependency } from '../transport-dependency.js'
 
 const modulesByTier = {
   adapter: [
+    'module-configuration-write',
     'inventory-source-admission',
     'inventory-access-audit',
     'guarded-read-capabilities',
@@ -69,7 +70,7 @@ const modulesByTier = {
     'reviewer-profile-release',
     'reviewer-search-capabilities',
   ],
-  state: ['module-runtime-cache'],
+  state: ['module-runtime-cache', 'module-configuration-context'],
   transport: [
     'inventory-routes',
     'module-route-composition',

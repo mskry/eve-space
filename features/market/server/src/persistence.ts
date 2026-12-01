@@ -182,6 +182,17 @@ export const publishCollectedMarketObservationOperation = definePlatformPersiste
   maximumOutputBytes: 256,
 })
 
+export const publishMarketWidgetObservationOperation = definePlatformPersistenceOperation({
+  revision: publishCollectedMarketObservationOperation.revision,
+  mode: publishCollectedMarketObservationOperation.mode,
+  inputSchema: publishCollectedMarketObservationOperation.inputSchema,
+  outputSchema: publishCollectedMarketObservationOperation.outputSchema,
+  maximumInputBytes: publishCollectedMarketObservationOperation.maximumInputBytes,
+  maximumOutputBytes: publishCollectedMarketObservationOperation.maximumOutputBytes,
+  id: 'publish-market-widget-observation',
+  method: 'publishMarketWidgetObservation',
+})
+
 export const recordMarketFailureOperation = definePlatformPersistenceOperation({
   id: 'record-market-failure',
   method: 'recordMarketFailure',
@@ -980,6 +991,7 @@ const operations = {
   'stage-market-pages': stageMarketPagesOperation,
   'publish-current-market-observation': publishCurrentMarketObservationOperation,
   'publish-collected-market-observation': publishCollectedMarketObservationOperation,
+  'publish-market-widget-observation': publishMarketWidgetObservationOperation,
   'record-market-failure': recordMarketFailureOperation,
   'record-market-type-failure': recordMarketTypeFailureOperation,
   'read-market-replacement-status': readMarketReplacementStatusOperation,
@@ -1037,6 +1049,7 @@ export type MarketCollectionWrites = PlatformPersistenceMethodsFor<
     'begin-market-observation',
     'stage-market-pages',
     'publish-collected-market-observation',
+    'publish-market-widget-observation',
     'record-market-failure',
     'record-market-type-failure',
     'cleanup-market-observations',

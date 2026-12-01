@@ -292,6 +292,42 @@ function validatePersistenceOperationId(
   }
 }
 
+const validateConfigurationWriteGrants = (
+  manifest: PlatformModuleManifest,
+  operation: PlatformPersistenceOperationContribution,
+  issues: string[],
+) => {
+  const identity = `${manifest.id}/${operation.id}`
+  if (operation.mode !== 'write') issues.push(`configuration write ${identity} must use write mode`)
+  const routes = manifest.server.routes.filter((route) =>
+    route.persistenceOperations.some(({ operationId }) => operationId === operation.id),
+  )
+  if (routes.length === 0)
+    issues.push(`configuration write ${identity} requires an exact route grant`)
+  for (const route of routes) {
+    if (
+      route.authorization !== 'authenticated-session' ||
+      route.audience !== 'member' ||
+      (route.target && route.target !== 'caller') ||
+      route.reviewerEvidenceResources ||
+      route.organizationCommands?.length
+    ) {
+      issues.push(`configuration write ${identity} requires an authenticated member caller route`)
+    }
+  }
+  const resources = manifest.server.resources.some((resource) =>
+    [
+      ...(resource.persistence?.projection ?? []),
+      ...(resource.persistence?.materialization ?? []),
+    ].some(({ operationId }) => operationId === operation.id),
+  )
+  const providers = manifest.server.activityProviders.some((provider) =>
+    provider.persistenceOperations.some(({ operationId }) => operationId === operation.id),
+  )
+  if (resources || providers)
+    issues.push(`configuration write ${identity} cannot grant background capabilities`)
+}
+
 function validatePersistenceGrants(
   manifest: PlatformModuleManifest,
   operations: ReadonlyMap<string, PlatformPersistenceOperationContribution>,
@@ -303,6 +339,9 @@ function validatePersistenceGrants(
     moduleId: manifest.id,
     operations,
     owners,
+  }
+  for (const operation of operations.values()) {
+    if (operation.configurationAudit) validateConfigurationWriteGrants(manifest, operation, issues)
   }
   for (const route of manifest.server.routes) {
     validatePersistenceReferences(

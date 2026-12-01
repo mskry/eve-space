@@ -9,6 +9,14 @@
   "defaultEnabled": true,
   "permissions": [
     {
+      "key": "market.manage",
+      "label": "Manage market widgets",
+      "purpose": "Publish market widget presets and the default dashboard, maintain profile watch lists, and inspect data health.",
+      "audiences": ["member"],
+      "sensitivity": "standard",
+      "reviewAllowed": false
+    },
+    {
       "key": "market.structure.read",
       "label": "Read owned structure markets",
       "purpose": "View private structure orders through a current admitted owned character.",
@@ -156,6 +164,50 @@
             "operationId": "read-market-quote-rows"
           }
         ]
+      },
+      {
+        "id": "widget-presets",
+        "namespace": "/market/widget-presets",
+        "exportName": "widgetRoutes",
+        "authorization": "authenticated-session",
+        "audience": "member",
+        "requiredPermission": "market.manage",
+        "coreDataProducts": ["market-catalogue", "market-station-regions"],
+        "persistenceOperations": [
+          {
+            "operationId": "list-market-widget-presets"
+          },
+          {
+            "operationId": "save-market-widget-preset"
+          },
+          {
+            "operationId": "delete-market-widget-preset"
+          },
+          {
+            "operationId": "read-market-widget-default-dashboard"
+          },
+          {
+            "operationId": "save-market-widget-default-dashboard"
+          },
+          {
+            "operationId": "replace-market-widget-watch-list"
+          },
+          {
+            "operationId": "list-market-profiles"
+          },
+          {
+            "operationId": "read-market-widget-health"
+          },
+          {
+            "operationId": "read-market-intelligence-coverage-snapshot"
+          },
+          {
+            "operationId": "read-market-observation"
+          },
+          {
+            "operationId": "read-market-replacement-status"
+          }
+        ]
       }
     ],
     "migrations": [
@@ -182,6 +234,15 @@
       },
       {
         "name": "market-008-intelligence-evidence.sql"
+      },
+      {
+        "name": "market-009-widget-dashboards.sql"
+      },
+      {
+        "name": "market-010-intelligence-anchor-cutoff.sql"
+      },
+      {
+        "name": "market-011-intelligence-quarter-window.sql"
       }
     ],
     "persistenceOperations": [
@@ -699,11 +760,27 @@
       },
       {
         "id": "begin-market-intelligence-generation-snapshot",
-        "method": "beginMarketIntelligenceGeneration",
+        "method": "snapshotBeginMarketIntelligenceGeneration",
         "revision": 2,
         "mode": "write",
-        "exportName": "beginMarketIntelligenceGenerationOperation",
+        "exportName": "snapshotBeginMarketIntelligenceGenerationOperation",
         "migration": "market-008-intelligence-evidence.sql"
+      },
+      {
+        "id": "begin-market-intelligence-generation-at-cutoff",
+        "method": "cutoffBeginMarketIntelligenceGeneration",
+        "revision": 3,
+        "mode": "write",
+        "exportName": "cutoffBeginMarketIntelligenceGenerationOperation",
+        "migration": "market-010-intelligence-anchor-cutoff.sql"
+      },
+      {
+        "id": "begin-market-intelligence-generation-with-quarter",
+        "method": "beginMarketIntelligenceGeneration",
+        "revision": 4,
+        "mode": "write",
+        "exportName": "beginMarketIntelligenceGenerationOperation",
+        "migration": "market-011-intelligence-quarter-window.sql"
       },
       {
         "id": "read-market-intelligence-coverage-snapshot",
@@ -720,6 +797,191 @@
         "mode": "read",
         "exportName": "readMarketIntelligenceHistoryRangeOperation",
         "migration": "market-008-intelligence-evidence.sql"
+      },
+      {
+        "id": "list-market-widget-presets",
+        "method": "listMarketWidgetPresets",
+        "exportName": "listMarketWidgetPresetsOperation",
+        "mode": "read",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "save-market-widget-preset",
+        "method": "saveMarketWidgetPreset",
+        "exportName": "saveMarketWidgetPresetOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql",
+        "configurationAudit": {
+          "targetKind": "widget-preset",
+          "targetInput": "presetId"
+        }
+      },
+      {
+        "id": "delete-market-widget-preset",
+        "method": "deleteMarketWidgetPreset",
+        "exportName": "deleteMarketWidgetPresetOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql",
+        "configurationAudit": {
+          "targetKind": "widget-preset",
+          "targetInput": "presetId"
+        }
+      },
+      {
+        "id": "read-market-widget-default-dashboard",
+        "method": "readMarketWidgetDefaultDashboard",
+        "exportName": "readMarketWidgetDefaultDashboardOperation",
+        "mode": "read",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "save-market-widget-default-dashboard",
+        "method": "saveMarketWidgetDefaultDashboard",
+        "exportName": "saveMarketWidgetDefaultDashboardOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql",
+        "configurationAudit": {
+          "targetKind": "widget-default-dashboard",
+          "targetInput": null
+        }
+      },
+      {
+        "id": "replace-market-widget-watch-list",
+        "method": "replaceMarketWidgetWatchList",
+        "exportName": "replaceMarketWidgetWatchListOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql",
+        "configurationAudit": {
+          "targetKind": "market-profile",
+          "targetInput": "profileId",
+          "watchedTypesInput": "watchedTypeIds"
+        }
+      },
+      {
+        "id": "schedule-market-widget-materializations",
+        "method": "scheduleMarketWidgetMaterializations",
+        "exportName": "scheduleMarketWidgetMaterializationsOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "prune-market-widget-revisions",
+        "method": "pruneMarketWidgetRevisions",
+        "exportName": "pruneMarketWidgetRevisionsOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "publish-market-widget-observation",
+        "method": "publishMarketWidgetObservation",
+        "exportName": "publishMarketWidgetObservationOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "publish-market-widget-generation",
+        "method": "publishMarketWidgetGeneration",
+        "exportName": "publishMarketWidgetGenerationOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "read-market-widget-ranking-page",
+        "method": "readMarketWidgetRankingPage",
+        "exportName": "readMarketWidgetRankingPageOperation",
+        "mode": "read",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "list-due-market-preset-materializations",
+        "method": "listDueMarketPresetMaterializations",
+        "exportName": "listDueMarketPresetMaterializationsOperation",
+        "mode": "read",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "select-market-widget-work",
+        "method": "selectMarketWidgetWork",
+        "exportName": "selectMarketWidgetWorkOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "begin-market-widget-materialization",
+        "method": "beginMarketWidgetMaterialization",
+        "exportName": "beginMarketWidgetMaterializationOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "read-market-widget-book-input",
+        "method": "readMarketWidgetBookInput",
+        "exportName": "readMarketWidgetBookInputOperation",
+        "mode": "read",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "complete-market-widget-materialization",
+        "method": "completeMarketWidgetMaterialization",
+        "exportName": "completeMarketWidgetMaterializationOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "fail-market-widget-materialization",
+        "method": "failMarketWidgetMaterialization",
+        "exportName": "failMarketWidgetMaterializationOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "read-market-widget-preset-result",
+        "method": "readMarketWidgetPresetResult",
+        "exportName": "readMarketWidgetPresetResultOperation",
+        "mode": "read",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "read-market-widget-book-summary",
+        "method": "readMarketWidgetBookSummary",
+        "exportName": "readMarketWidgetBookSummaryOperation",
+        "mode": "read",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "cleanup-market-widget-materializations",
+        "method": "cleanupMarketWidgetMaterializations",
+        "exportName": "cleanupMarketWidgetMaterializationsOperation",
+        "mode": "write",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
+      },
+      {
+        "id": "read-market-widget-health",
+        "method": "readMarketWidgetHealth",
+        "exportName": "readMarketWidgetHealthOperation",
+        "mode": "read",
+        "revision": 1,
+        "migration": "market-009-widget-dashboards.sql"
       }
     ],
     "resources": [
@@ -771,6 +1033,9 @@
             },
             {
               "operationId": "store-market-metrics"
+            },
+            {
+              "operationId": "publish-market-widget-observation"
             }
           ]
         }
@@ -841,6 +1106,15 @@
             },
             {
               "operationId": "read-market-intelligence-input-page"
+            },
+            {
+              "operationId": "read-market-widget-ranking-page"
+            },
+            {
+              "operationId": "list-due-market-preset-materializations"
+            },
+            {
+              "operationId": "read-market-widget-book-input"
             }
           ],
           "materialization": [
@@ -878,7 +1152,7 @@
               "operationId": "select-market-intelligence-work"
             },
             {
-              "operationId": "begin-market-intelligence-generation-snapshot"
+              "operationId": "begin-market-intelligence-generation-with-quarter"
             },
             {
               "operationId": "stage-market-intelligence-outputs"
@@ -894,6 +1168,24 @@
             },
             {
               "operationId": "record-market-intelligence-catalogue"
+            },
+            {
+              "operationId": "publish-market-widget-generation"
+            },
+            {
+              "operationId": "select-market-widget-work"
+            },
+            {
+              "operationId": "begin-market-widget-materialization"
+            },
+            {
+              "operationId": "complete-market-widget-materialization"
+            },
+            {
+              "operationId": "fail-market-widget-materialization"
+            },
+            {
+              "operationId": "cleanup-market-widget-materializations"
             }
           ]
         },
@@ -993,7 +1285,15 @@
           "MarketIntelligenceCoverageCounts",
           "MarketIntelligenceFrozenCoverage",
           "MarketIntelligenceCoverage",
-          "MarketIntelligenceHistoryRange"
+          "MarketIntelligenceHistoryRange",
+          "MarketWidgetPreset",
+          "MarketWidgetDefinition",
+          "MarketWidgetParameters",
+          "MarketWidgetDefaultDashboard",
+          "MarketWidgetPresetResult",
+          "MarketWidgetRankedResult",
+          "MarketWidgetRankedRow",
+          "MarketWidgetBookSummary"
         ],
         "reads": [
           {
@@ -1225,7 +1525,11 @@
           {
             "id": "intelligence",
             "field": "MarketRead.intelligence",
-            "strategy": "public",
+            "strategy": "organization-member",
+            "organization": {
+              "audience": "member",
+              "requiredPermission": "market.manage"
+            },
             "cost": 1,
             "sourceCost": 1000,
             "persistenceOperations": [
@@ -1318,6 +1622,163 @@
               "defaultSize": 365,
               "maximum": 365
             }
+          },
+          {
+            "id": "widget-presets",
+            "field": "MarketRead.widgetPresets",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 1,
+            "persistenceOperations": [
+              {
+                "operationId": "list-market-widget-presets"
+              }
+            ],
+            "coreDataProducts": [],
+            "list": {
+              "defaultSize": 24,
+              "maximum": 24
+            }
+          },
+          {
+            "id": "widget-default-dashboard",
+            "field": "MarketRead.widgetDefaultDashboard",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 1,
+            "persistenceOperations": [
+              {
+                "operationId": "read-market-widget-default-dashboard"
+              }
+            ],
+            "coreDataProducts": []
+          },
+          {
+            "id": "widget-preset-result",
+            "field": "MarketRead.widgetPresetResult",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 1,
+            "persistenceOperations": [
+              {
+                "operationId": "read-market-widget-preset-result"
+              }
+            ],
+            "coreDataProducts": []
+          },
+          {
+            "id": "widget-book-summary",
+            "field": "MarketBook.summary",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 1,
+            "persistenceOperations": [
+              {
+                "operationId": "read-market-widget-book-summary"
+              }
+            ],
+            "coreDataProducts": []
+          },
+          {
+            "id": "widget-dashboard-entries",
+            "field": "MarketWidgetDefaultDashboard.entries",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 0,
+            "persistenceOperations": [],
+            "coreDataProducts": [],
+            "list": {
+              "defaultSize": 24,
+              "maximum": 24
+            }
+          },
+          {
+            "id": "widget-ranked-rows",
+            "field": "MarketWidgetRankedResult.rows",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 0,
+            "persistenceOperations": [],
+            "coreDataProducts": [],
+            "list": {
+              "argument": "first",
+              "defaultSize": 25,
+              "maximum": 25
+            }
+          },
+          {
+            "id": "widget-ranked-row-count",
+            "field": "MarketWidgetRankedResult.rowCount",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 0,
+            "persistenceOperations": [],
+            "coreDataProducts": []
+          },
+          {
+            "id": "widget-row-groups",
+            "field": "MarketWidgetRankedRow.groupIds",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 0,
+            "persistenceOperations": [],
+            "coreDataProducts": [],
+            "list": {
+              "defaultSize": 256,
+              "maximum": 1000
+            }
+          },
+          {
+            "id": "widget-type-ids",
+            "field": "MarketWidgetParameters.typeIds",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 0,
+            "persistenceOperations": [],
+            "coreDataProducts": [],
+            "list": {
+              "defaultSize": 100,
+              "maximum": 100
+            }
+          },
+          {
+            "id": "widget-group-ids",
+            "field": "MarketWidgetParameters.groupIds",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 0,
+            "persistenceOperations": [],
+            "coreDataProducts": [],
+            "list": {
+              "defaultSize": 100,
+              "maximum": 100
+            }
+          },
+          {
+            "id": "widget-available-columns",
+            "field": "MarketWidgetParameters.availableColumns",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 0,
+            "persistenceOperations": [],
+            "coreDataProducts": [],
+            "list": {
+              "defaultSize": 21,
+              "maximum": 21
+            }
+          },
+          {
+            "id": "widget-default-columns",
+            "field": "MarketWidgetParameters.defaultColumns",
+            "strategy": "public",
+            "cost": 1,
+            "sourceCost": 0,
+            "persistenceOperations": [],
+            "coreDataProducts": [],
+            "list": {
+              "defaultSize": 21,
+              "maximum": 21
+            }
           }
         ]
       }
@@ -1333,6 +1794,14 @@
         "file": "src/runtime/app/pages/MarketPage.vue",
         "extensionPoint": "root",
         "audience": "public"
+      },
+      {
+        "id": "widget-management",
+        "name": "eve-market-widget-management",
+        "path": "/market/widgets",
+        "file": "src/runtime/app/pages/MarketWidgetManagementPage.vue",
+        "extensionPoint": "root",
+        "audience": "authenticated"
       }
     ],
     "navigation": [

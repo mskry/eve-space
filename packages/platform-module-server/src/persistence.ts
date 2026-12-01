@@ -4,6 +4,8 @@ import {
 } from '@eve-space/platform-module-contract/identifiers'
 import {
   platformPersistenceOperationModes,
+  isPlatformConfigurationAudit,
+  type PlatformConfigurationAudit,
   type PlatformPersistenceOperationContract,
   type PlatformPersistenceOperationMode,
 } from '@eve-space/platform-module-contract/persistence'
@@ -43,6 +45,7 @@ export interface PlatformInstalledPersistenceOperationDescriptor {
   readonly routineName: string
   readonly definitionFingerprint: string
   readonly definition: PlatformPersistenceOperationDefinition
+  readonly configurationAudit?: PlatformConfigurationAudit
   readonly grants: {
     readonly routes: readonly string[]
     readonly activityProviders: readonly string[]
@@ -83,6 +86,7 @@ export function definePlatformPersistenceOperation<
   readonly outputSchema: OutputSchema
   readonly maximumInputBytes: number
   readonly maximumOutputBytes: number
+  readonly configurationAudit?: PlatformConfigurationAudit
 }): PlatformPersistenceOperationDefinition<
   OperationId,
   MethodName,
@@ -104,6 +108,12 @@ export function definePlatformPersistenceOperation<
     throw new Error(`Invalid persistence operation mode: ${definition.id}`)
   }
   assertPayloadBound(definition.maximumInputBytes, definition.id, 'input')
+  if (
+    definition.configurationAudit !== undefined &&
+    (definition.mode !== 'write' || !isPlatformConfigurationAudit(definition.configurationAudit))
+  ) {
+    throw new Error(`Invalid configuration audit declaration: ${definition.id}`)
+  }
   assertPayloadBound(definition.maximumOutputBytes, definition.id, 'output')
   return definition
 }

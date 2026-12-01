@@ -436,9 +436,10 @@ const renderProtectedRouteMount = ({
   const organizationCommands = route.organizationCommands
     ? `, organizationCommands: ${JSON.stringify(route.organizationCommands)} as const`
     : ''
-  const coreDataProducts = route.coreDataProducts?.length
-    ? `, coreDataProducts: ${JSON.stringify(route.coreDataProducts)} as const`
-    : ''
+  const coreDataProducts =
+    route.target !== undefined && route.target !== 'caller' && route.coreDataProducts?.length
+      ? `, coreDataProducts: ${JSON.stringify(route.coreDataProducts)} as const`
+      : ''
   const contributionRoute =
     reviewerContributionIndex >= 0
       ? `, routeId: ${quote(route.id)}, namespace: ${quote(route.namespace)}`
@@ -792,11 +793,15 @@ function renderPersistenceOperations(
   )
   const descriptors = operations.map(({ manifest, operation, binding, routine }) => {
     const grants = persistenceOperationGrants(manifest, operation.id)
-    return `{ moduleId: ${quote(manifest.id)}, operationId: ${quote(operation.id)}, method: ${quote(operation.method)}, revision: ${operation.revision}, mode: ${quote(operation.mode)}, migration: ${quote(operation.migration)}, schemaName: ${quote(routine!.identity.schemaName)}, routineName: ${quote(routine!.identity.routineName)}, definitionFingerprint: ${quote(routine!.definitionFingerprint)}, definition: ${binding} satisfies PlatformPersistenceOperationDefinition<${quote(operation.id)}, ${quote(operation.method)}, ${operation.revision}, ${quote(operation.mode)}>, grants: ${JSON.stringify(grants)} }`
+    const audit = operation.configurationAudit
+      ? `configurationAudit: ${JSON.stringify(operation.configurationAudit)}, `
+      : ''
+    return `{ moduleId: ${quote(manifest.id)}, operationId: ${quote(operation.id)}, method: ${quote(operation.method)}, revision: ${operation.revision}, mode: ${quote(operation.mode)}, migration: ${quote(operation.migration)}, schemaName: ${quote(routine!.identity.schemaName)}, routineName: ${quote(routine!.identity.routineName)}, definitionFingerprint: ${quote(routine!.definitionFingerprint)}, ${audit}definition: ${binding} satisfies PlatformPersistenceOperationDefinition<${quote(operation.id)}, ${quote(operation.method)}, ${operation.revision}, ${quote(operation.mode)}>, grants: ${JSON.stringify(grants)} }`
   })
   const contractFingerprint = createModulePersistenceContractFingerprint(
     operations.map(({ manifest, operation, routine }) => ({
       definitionFingerprint: routine!.definitionFingerprint,
+      ...(operation.configurationAudit && { configurationAudit: operation.configurationAudit }),
       grants: persistenceOperationGrants(manifest, operation.id),
       method: operation.method,
       migration: operation.migration,

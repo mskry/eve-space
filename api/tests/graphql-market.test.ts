@@ -4,8 +4,15 @@ import { graphql } from 'graphql'
 import { z } from 'zod'
 import type { PlatformInstalledGraphQLContribution } from '@eve-space/platform-module-contract/graphql'
 import { graphqlCoreTypeDefs } from '@eve-space/platform-module-conformance/graphql'
+import type { currentCatalogPermission } from '../src/organization/permission-catalog-store.js'
 
 const fixture = vi.hoisted(() => ({
+  organizationVersion: 7,
+  grantVersion: 7,
+  manageGranted: true,
+  sessionDenial: vi.fn(),
+  organization: vi.fn(),
+  permissions: vi.fn(),
   enabled: true,
   factory: vi.fn(),
   marketCatalogue: vi.fn(),
@@ -21,15 +28,28 @@ const fixture = vi.hoisted(() => ({
   readMarketIntelligenceItem: vi.fn(),
   readMarketIntelligenceCoverage: vi.fn(),
   readMarketIntelligenceHistoryRange: vi.fn(),
+  listMarketWidgetPresets: vi.fn(),
+  readMarketWidgetDefaultDashboard: vi.fn(),
+  readMarketWidgetPresetResult: vi.fn(),
+  readMarketWidgetBookSummary: vi.fn(),
 }))
 vi.mock('../src/auth/read-admission.js', () => ({
   admitOwnedRead: vi.fn(),
-  sessionAdmissionDenial: vi.fn(),
+  sessionAdmissionDenial: fixture.sessionDenial,
 }))
-vi.mock('../src/organization/read-admission.js', () => ({ admitOrganizationRead: vi.fn() }))
 vi.mock('../src/organization/session-context.js', () => ({
-  loadOrganizationSessionContext: vi.fn(),
+  loadOrganizationSessionContext: fixture.organization,
 }))
+vi.mock('../src/organization/group-permissions.js', () => ({
+  getOrganizationGroupPermissions: fixture.permissions,
+}))
+vi.mock('../src/organization/permission-catalog-store.js', () => ({
+  currentCatalogPermission: (identity: Parameters<typeof currentCatalogPermission>[0]) => identity,
+}))
+vi.mock('../src/organization/effective-authority.js', () => ({
+  loadEffectiveOrganizationAuthority: vi.fn(),
+}))
+vi.mock('../src/db/client.js', () => ({ db: {}, sql: {} }))
 vi.mock('../src/platform/module-settings.js', () => ({
   isInstalledModuleContributionEnabled: async () => fixture.enabled,
 }))
@@ -84,13 +104,13 @@ const schema = createSchema({
 })
 const policies: GraphQLFieldPolicy[] = contribution.reads.map((read) => ({
   field: read.field,
-  protected: false,
+  protected: read.strategy !== 'public',
   cost: read.cost,
   sourceCost: read.sourceCost,
   list: read.list ? { ...read.list, argument: read.list.argument ?? '' } : undefined,
 }))
-const context = () => {
-  const liveSession = vi.fn()
+const context = (member = false) => {
+  const liveSession = vi.fn().mockResolvedValue(member ? { userId: 'market-manager' } : null)
   const cache = { publicUntil: vi.fn(), noStore: vi.fn() }
   return {
     liveSession,
@@ -110,7 +130,38 @@ const historyQuery = `history(profileId: "${profileId}", typeId: "34")`
 
 beforeEach(() => {
   fixture.enabled = true
+  fixture.organizationVersion = 7
+  fixture.grantVersion = 7
+  fixture.manageGranted = true
+  fixture.sessionDenial.mockImplementation((session) =>
+    session
+      ? null
+      : {
+          admitted: false,
+          status: 401,
+          body: { code: 'AUTH_REQUIRED', message: 'Authentication is required.' },
+        },
+  )
+  fixture.organization.mockImplementation(async () => ({
+    accessValidUntil: new Date(Date.now() + 600_000),
+    blocked: false,
+    evidenceFreshness: 'fresh',
+    organizationVersion: fixture.organizationVersion,
+    reviewDeadline: null,
+    state: 'compliant',
+  }))
+  fixture.permissions.mockImplementation(async (_userId, _now, organizationVersion) => ({
+    modules:
+      fixture.manageGranted && organizationVersion === fixture.grantVersion
+        ? ['market.manage']
+        : [],
+    services: [],
+  }))
   const persistenceMethods = {
+    'list-market-widget-presets': fixture.listMarketWidgetPresets,
+    'read-market-widget-default-dashboard': fixture.readMarketWidgetDefaultDashboard,
+    'read-market-widget-preset-result': fixture.readMarketWidgetPresetResult,
+    'read-market-widget-book-summary': fixture.readMarketWidgetBookSummary,
     'list-market-profiles': fixture.listMarketProfiles,
     'read-market-observation': fixture.readMarketObservation,
     'read-market-replacement-status': fixture.readMarketReplacementStatus,
@@ -646,7 +697,7 @@ it.each([
   },
 )
 
-it('admits anonymous composable intelligence panels and preserves exact metrics and independent source clocks', async () => {
+it('admits manager intelligence panels and preserves exact metrics and independent source clocks', async () => {
   const source = `{ market {
     intelligenceCoverage(profileId:"${profileId}") { live { eligibleCount neverAttempted freshSuccess } }
     intelligence(input:{profileId:"${profileId}",sort:anchorVolumeSpike}) { generation { generationId profileRevision bookScope historyScope } total omittedNullSortCount rows { typeId historySource { validatedAt contentRevision } bookSource { validatedAt } metrics { anchorVolumeSpike { value numerator denominator observedDays windowDays complete } } } }
@@ -655,7 +706,7 @@ it('admits anonymous composable intelligence panels and preserves exact metrics 
   expect(analyzeGraphQLSelection(schema, source, undefined, {}, policies).cost).toBeLessThanOrEqual(
     5000,
   )
-  const request = context()
+  const request = context(true)
   const result = await execute(source, request)
   expect(result.errors).toBeUndefined()
   expect(result.data?.market).toMatchObject({
@@ -683,7 +734,7 @@ it('admits anonymous composable intelligence panels and preserves exact metrics 
     },
     historyRange: { days: [{ volume: '9007199254740993', orderCount: '10000000000000000' }] },
   })
-  expect(request.liveSession).not.toHaveBeenCalled()
+  expect(request.liveSession).toHaveBeenCalled()
   expect(fixture.marketCatalogue).not.toHaveBeenCalled()
   expect(request.cache.noStore).toHaveBeenCalled()
 })
@@ -698,6 +749,7 @@ it('provides definitions without backend work and rejects intelligence bounds wi
   expect(fixture.marketCatalogue).not.toHaveBeenCalled()
   const result = await execute(
     `{ market { oversized:intelligence(input:{profileId:"${profileId}",first:101}) { total } invalid:intelligence(input:{profileId:"${profileId}",sort:baselineWeekIsk,minimumBaselineDays:8}) { total } } }`,
+    context(true),
   )
   expect(result.errors?.map(({ path }) => path)).toEqual([
     ['market', 'oversized'],
@@ -726,8 +778,12 @@ it('reuses aliased ignored items through read-only capabilities and applies modu
     ).toBe(true)
   fixture.readMarketIntelligenceGeneration.mockResolvedValue(null)
   expect(
-    (await execute(`{ market { intelligence(input:{profileId:"${profileId}"}) { total } } }`))
-      .errors?.[0]?.extensions.code,
+    (
+      await execute(
+        `{ market { intelligence(input:{profileId:"${profileId}"}) { total } } }`,
+        context(true),
+      )
+    ).errors?.[0]?.extensions.code,
   ).toBe('MARKET_INTELLIGENCE_RESTART_REQUIRED')
   fixture.factory.mockClear()
   fixture.enabled = false
@@ -748,3 +804,216 @@ it('charges aliased intelligence scans against the existing aggregate operation 
     analyzeGraphQLSelection(schema, `{market {${aliases}}}`, undefined, {}, policies),
   ).toThrow('Invalid or excessive read operation.')
 })
+
+it.each([
+  { member: false, code: 'AUTH_REQUIRED', status: 401 },
+  { member: true, code: 'ORGANIZATION_PERMISSION_REQUIRED', status: 403 },
+])(
+  'denies unauthorized aliased rankings while public fields resolve ($code)',
+  async ({ member, code, status }) => {
+    fixture.manageGranted = false
+    const result = await execute(
+      `{ market {
+      first:intelligence(input:{profileId:"${profileId}"}) { total }
+      second:intelligence(input:{profileId:"${profileId}"}) { total }
+      intelligenceItem(profileId:"${profileId}",typeId:"34") { status }
+      intelligenceMetricDefinitions { id }
+    } }`,
+      context(member),
+    )
+    expect(result.data?.market).toMatchObject({
+      first: null,
+      second: null,
+      intelligenceItem: { status: 'ignored' },
+      intelligenceMetricDefinitions: expect.any(Array),
+    })
+    expect(result.errors?.map(({ path, extensions }) => ({ path, extensions }))).toEqual([
+      { path: ['market', 'first'], extensions: expect.objectContaining({ code, status }) },
+      { path: ['market', 'second'], extensions: expect.objectContaining({ code, status }) },
+    ])
+    expect(
+      fixture.factory.mock.calls.some(
+        ([declaration]) => declaration.contributionId === 'public-market/intelligence',
+      ),
+    ).toBe(false)
+    expect(fixture.readMarketIntelligencePage).not.toHaveBeenCalled()
+  },
+)
+
+it.each(['revocation', 'organization-version'])(
+  'denies the next ranking after %s while retaining public item access',
+  async (change) => {
+    const source = `{ market { intelligence(input:{profileId:"${profileId}",first:1}) { total rows { typeId } } } }`
+    const admitted = await execute(source, context(true))
+    expect(admitted.errors).toBeUndefined()
+    expect(admitted.data?.market).toMatchObject({
+      intelligence: { total: 1, rows: [{ typeId: '34' }] },
+    })
+    fixture.readMarketIntelligenceGeneration.mockClear()
+    fixture.readMarketIntelligencePage.mockClear()
+    if (change === 'revocation') fixture.manageGranted = false
+    else fixture.organizationVersion += 1
+    const denied = await execute(source, context(true))
+    expect(denied.errors).toMatchObject([
+      {
+        path: ['market', 'intelligence'],
+        extensions: { code: 'ORGANIZATION_PERMISSION_REQUIRED', status: 403 },
+      },
+    ])
+    expect(fixture.readMarketIntelligenceGeneration).not.toHaveBeenCalled()
+    expect(fixture.readMarketIntelligencePage).not.toHaveBeenCalled()
+    const item = await execute(
+      `{market { intelligenceItem(profileId:"${profileId}",typeId:"34") { status } }}`,
+    )
+    expect(item.errors).toBeUndefined()
+    expect(item.data?.market).toMatchObject({ intelligenceItem: { status: 'ignored' } })
+  },
+)
+
+it('serves anonymous configured widgets through stored lookups without ranking or collection capabilities', async () => {
+  const presetId = observationId
+  const definition = {
+    profileId,
+    title: 'Tritanium',
+    kind: 'order-book',
+    enabled: true,
+    parameters: { typeId: 34, rowsPerSide: 25 },
+  }
+  fixture.listMarketWidgetPresets.mockResolvedValue([{ presetId, revision: 2, definition }])
+  fixture.readMarketWidgetDefaultDashboard.mockResolvedValue({ revision: 1, entries: [presetId] })
+  fixture.readMarketWidgetPresetResult.mockResolvedValue({
+    presetId,
+    status: 'ready',
+    currentPresetRevision: 2,
+    presetRevision: 1,
+    definition: { ...definition, title: 'Retained title' },
+    generation: null,
+    result: null,
+  })
+  fixture.readMarketWidgetBookSummary.mockResolvedValue({
+    observationId,
+    profileId,
+    typeId: 34,
+    observedAt: now,
+    validatedAt: now,
+    bestAskIsk: '9007199254740993.99',
+    bestBidIsk: null,
+    spreadIsk: null,
+    spreadPercent: null,
+    sellUnits5Percent: '9007199254740995',
+    buyUnits5Percent: '0',
+    nullReason: 'NO_BID',
+  })
+  const result = await execute(
+    `{ market { widgetPresets { presetId revision definition { title kind parameters { typeId rowsPerSide typeIds availableColumns } } } widgetDefaultDashboard { revision entries } widgetPresetResult(presetId: "${presetId}", generationId: "${profileId}") { status currentPresetRevision presetRevision definition { title } } ${bookQuery} { summary { observationId bestAskIsk sellUnits5Percent nullReason } } } }`,
+  )
+  expect(result.errors).toBeUndefined()
+  expect(result.data?.market).toMatchObject({
+    widgetPresetResult: {
+      status: 'ready',
+      currentPresetRevision: '2',
+      presetRevision: '1',
+      definition: { title: 'Retained title' },
+    },
+    book: { summary: { bestAskIsk: '9007199254740993.99', sellUnits5Percent: '9007199254740995' } },
+  })
+  expect(fixture.listMarketWidgetPresets).toHaveBeenCalledWith({ enabledOnly: true })
+  expect(fixture.readMarketWidgetPresetResult).toHaveBeenCalledWith({
+    presetId,
+    generationId: profileId,
+  })
+  expect(fixture.readMarketWidgetBookSummary).toHaveBeenCalledWith({
+    profileId,
+    typeId: 34,
+    observationId,
+  })
+  const configuredReads = contribution.reads.filter((read) => read.id.startsWith('widget-'))
+  expect(
+    configuredReads.every((read) =>
+      read.persistenceOperations.every(
+        (operation) =>
+          installedModulePersistenceOperations.find(
+            (installed) =>
+              installed.moduleId === 'market' && installed.operationId === operation.operationId,
+          )?.mode === 'read',
+      ),
+    ),
+  ).toBe(true)
+  expect(fixture.readMarketIntelligencePage).not.toHaveBeenCalled()
+})
+
+it('pages the 100 stored ranked rows without ranking reads or authentication', async () => {
+  fixture.readMarketWidgetPresetResult.mockResolvedValue({
+    presetId: observationId,
+    status: 'ready',
+    result: {
+      total: 500,
+      rows: Array.from({ length: 100 }, (_, index) => ({ typeId: index + 1 })),
+    },
+  })
+  for (const offset of [0, 25, 50, 75]) {
+    const response = await execute(
+      `{ market { widgetPresetResult(presetId: "${observationId}") { result { rowCount total rows(first: 25, offset: ${offset}) { typeId } } } } }`,
+    )
+    expect(response.errors).toBeUndefined()
+    expect(response.data?.market).toMatchObject({
+      widgetPresetResult: {
+        result: {
+          rowCount: 100,
+          total: 500,
+          rows: Array.from({ length: 25 }, (_, index) => ({ typeId: String(offset + index + 1) })),
+        },
+      },
+    })
+  }
+  expect(fixture.readMarketWidgetPresetResult).toHaveBeenCalledTimes(4)
+  expect(fixture.readMarketIntelligencePage).not.toHaveBeenCalled()
+})
+
+it.each(['first: 26', 'first: 0', 'offset: -1', 'offset: 100'])(
+  'rejects invalid stored ranked pagination: %s',
+  async (argumentsText) => {
+    fixture.readMarketWidgetPresetResult.mockResolvedValue({
+      presetId: observationId,
+      status: 'ready',
+      result: { rows: [] },
+    })
+    const response = await execute(
+      `{ market { widgetPresetResult(presetId: "${observationId}") { result { rows(${argumentsText}) { typeId } } } } }`,
+    )
+    expect(response.errors).toHaveLength(1)
+    expect(fixture.readMarketIntelligencePage).not.toHaveBeenCalled()
+  },
+)
+
+it.each(['pending', 'unavailable', 'generation-unavailable'])(
+  'preserves the stored widget %s verdict',
+  async (status) => {
+    fixture.readMarketWidgetPresetResult.mockResolvedValue({
+      presetId: observationId,
+      status,
+      currentPresetRevision: null,
+      presetRevision: null,
+      definition: null,
+      generation: null,
+      result: null,
+    })
+    const result = await execute(
+      `{ market { widgetPresetResult(presetId: "${observationId}") { status presetRevision definition { title } generation { generationId } result { total } } } }`,
+    )
+    expect(result.errors).toBeUndefined()
+    expect(result.data?.market).toMatchObject({
+      widgetPresetResult: {
+        status,
+        presetRevision: null,
+        definition: null,
+        generation: null,
+        result: null,
+      },
+    })
+    expect(fixture.readMarketWidgetPresetResult).toHaveBeenCalledWith({
+      presetId: observationId,
+      generationId: null,
+    })
+  },
+)

@@ -13,6 +13,7 @@ import type {
 } from './persistence.js'
 import { validateMarketPublicProfile } from './profiles.js'
 import { marketCollectionBounds } from './market-bounds.js'
+import { normalizeIntelligenceCatalogueRevision } from './intelligence-report.js'
 import type {
   MarketIntelligencePolicyReads,
   MarketIntelligencePolicyWrites,
@@ -91,7 +92,7 @@ export const profileRoutes = ({ coreData, persistence }: ProfileCapabilities) =>
           expectedPolicyRevision,
           ...policy,
           ignoredGroupIds: [...policy.ignoredGroupIds],
-          catalogueRevision: tree.revision,
+          catalogueRevision: normalizeIntelligenceCatalogueRevision(tree.revision),
           requestId: crypto.randomUUID(),
         })
         if (result.outcome === 'obsolete')

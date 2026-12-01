@@ -77,6 +77,7 @@ const mocks = vi.hoisted(() => {
     expireOrganizationCharacterException: vi.fn(),
     findSession: vi.fn(),
     getOrganizationAccessContext: vi.fn(),
+    getOrganizationGroupPermissions: vi.fn(),
     getOrganizationAccountComplianceDetails: vi.fn(),
     grantOrganizationRole: vi.fn(),
     hasCurrentOrganizationHrAuthority: vi.fn(),
@@ -126,6 +127,9 @@ vi.mock('../../src/env.js', () => ({
   },
 }))
 vi.mock('../../src/auth/session-store.js', () => ({ findSession: mocks.findSession }))
+vi.mock('../../src/organization/group-permissions.js', () => ({
+  getOrganizationGroupPermissions: mocks.getOrganizationGroupPermissions,
+}))
 vi.mock('../../src/organization/activity.js', () => ({
   aggregateOrganizationActivities: mocks.aggregateOrganizationActivities,
 }))
@@ -210,6 +214,7 @@ vi.mock('../../src/organization/permission-catalog-store.js', () => ({
 }))
 
 import { organizationRoutes } from '../../src/organization/routes.js'
+import { env } from '../../src/env.js'
 
 const actorUserId = '2c4b9cad-46ab-4a47-ac0c-d20c7d507b9c'
 const targetUserId = '98a782d2-e042-47d7-9659-03b218121a1a'
@@ -239,6 +244,10 @@ const grant = {
 }
 
 beforeEach(() => {
+  mocks.getOrganizationGroupPermissions.mockResolvedValue({
+    modules: ['market.manage'],
+    services: [],
+  })
   vi.clearAllMocks()
   mocks.organizationSession.context = {
     accessValidUntil: new Date('2027-09-01T12:00:00.000Z'),
@@ -505,6 +514,59 @@ beforeEach(() => {
 })
 
 describe('organization compliance routes', () => {
+  test('exposes local management separately from suspended membership and keeps blocks and version changes gated', async () => {
+    const originalMode = env.NODE_ENV
+    const originalUser = env.LOCAL_MARKET_MANAGEMENT_USER_ID
+    try {
+      env.NODE_ENV = 'development'
+      env.LOCAL_MARKET_MANAGEMENT_USER_ID = actorUserId
+      mocks.organizationSession.context.state = 'suspended'
+      mocks.organizationSession.context.accessValidUntil = null
+      expect(await (await get('/context')).json()).toMatchObject({
+        memberAccess: false,
+        modulePermissions: [],
+        localMarketManagement: true,
+      })
+      mocks.organizationSession.context.blocked = true
+      expect(await (await get('/context')).json()).toMatchObject({
+        localMarketManagement: false,
+      })
+      mocks.organizationSession.context.blocked = false
+      mocks.organizationSession.context.organizationVersion = 2
+      expect(await (await get('/context')).json()).toMatchObject({
+        localMarketManagement: false,
+      })
+    } finally {
+      env.NODE_ENV = originalMode
+      env.LOCAL_MARKET_MANAGEMENT_USER_ID = originalUser
+    }
+  })
+  test('exposes live module permissions only for admitted current-version members', async () => {
+    expect(await (await get('/context')).json()).toMatchObject({
+      memberAccess: true,
+      modulePermissions: ['market.manage'],
+    })
+    expect(mocks.getOrganizationGroupPermissions).toHaveBeenCalledWith(
+      actorUserId,
+      expect.any(Date),
+      1,
+    )
+    mocks.getOrganizationGroupPermissions.mockClear()
+    mocks.organizationSession.context.blocked = true
+    expect(await (await get('/context')).json()).toMatchObject({
+      memberAccess: false,
+      modulePermissions: [],
+    })
+    expect(mocks.getOrganizationGroupPermissions).not.toHaveBeenCalled()
+    mocks.organizationSession.context.blocked = false
+    mocks.organizationSession.context.organizationVersion = 2
+    expect(await (await get('/context')).json()).toMatchObject({
+      memberAccess: false,
+      modulePermissions: [],
+    })
+    expect(mocks.getOrganizationGroupPermissions).not.toHaveBeenCalled()
+  })
+
   test('applies the canonical private response policy to every outcome class', async () => {
     const anonymous = await organizationRoutes.request('/context')
     const success = await get('/context')

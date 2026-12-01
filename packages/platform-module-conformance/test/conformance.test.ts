@@ -43,6 +43,29 @@ afterEach(async () => {
 })
 
 describe('public conformance fixtures', () => {
+  it.each([
+    ['echarts/core', false],
+    ['echarts/charts', false],
+    ['echarts/components', false],
+    ['echarts/renderers', false],
+    ['vue-echarts', false],
+    ['echarts', true],
+    ['echarts/lib/echarts', true],
+  ])('enforces modular chart imports for %s', (specifier, rejected) => {
+    const issues = platformModuleSourceIssues(
+      {
+        moduleId: 'market',
+        environment: 'nuxt',
+        scope: 'source',
+        boundaryRoot: 'features/market/nuxt',
+        path: 'features/market/nuxt/src/runtime/app/components/MarketWidgetChart.vue',
+        source: `<script setup lang="ts">import chart from '${specifier}'\nvoid chart</script><template><div /></template>`,
+      },
+      new Set(['echarts', 'vue-echarts']),
+    )
+    expect(issues.map((issue) => issue.code)).toEqual(rejected ? ['IMPORT_NOT_ALLOWED'] : [])
+  })
+
   it('allows only the worker-specific Fuse entry points in Nuxt source', () => {
     expect(fuseSourceIssues('fuse.js/worker')).toStrictEqual([])
     expect(fuseSourceIssues('fuse.js/worker-script?url')).toStrictEqual([])

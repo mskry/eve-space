@@ -1,0 +1,10 @@
+services:
+  api:
+    environment:
+      NODE_ENV: development
+      LOCAL_MARKET_MANAGEMENT_USER_ID: ${LOCAL_MARKET_MANAGEMENT_USER_ID:?Set the exact application user UUID}
+    ports: !override
+      - '127.0.0.1:8788:8787'
+  worker:
+    environment:
+      LOCAL_MARKET_MANAGEMENT_USER_ID: ''

@@ -39,6 +39,7 @@ describe('core migration manifest', () => {
       '019_market_group_icon.sql',
       '020_sde_solar_system_region.sql',
       '021_inventory_access_audit.sql',
+      '022_module_configuration_audit.sql',
     ])
   })
 
@@ -62,7 +63,7 @@ describe('core migration manifest', () => {
     expect(() =>
       assertCoreMigrationManifest([
         ...activeCoreMigrationManifest,
-        { name: '022_next.sql', sha256: migrationSha256('select 1;') },
+        { name: '023_next.sql', sha256: migrationSha256('select 1;') },
       ]),
     ).toThrow('match the accepted frozen inventory')
     expect(() =>
@@ -70,7 +71,7 @@ describe('core migration manifest', () => {
         ...activeCoreMigrationManifest,
         { name: '001_reused.sql', sha256: migrationSha256('select 1;') },
       ]),
-    ).toThrow('append a unique sequence after 21')
+    ).toThrow('append a unique sequence after 22')
   })
 })
 

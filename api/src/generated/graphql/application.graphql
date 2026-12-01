@@ -61,6 +61,7 @@ type MarketBook {
   profileRevision: BigInteger!
   replacement: MarketReplacement
   status: String!
+  summary: MarketWidgetBookSummary
   typeId: EveId!
 }
 
@@ -271,6 +272,8 @@ type MarketIntelligenceMetrics {
   bestBidIsk: MarketIntelligenceMetric!
   daysSupply: MarketIntelligenceMetric!
   daysSupply10Percent: MarketIntelligenceMetric!
+  monthPriceChangePercent: MarketIntelligenceMetric!
+  quarterPriceChangePercent: MarketIntelligenceMetric!
   sellDepth: MarketIntelligenceMetric!
   sellDepth5Percent: MarketIntelligenceMetric!
   sellDepth10Percent: MarketIntelligenceMetric!
@@ -281,6 +284,7 @@ type MarketIntelligenceMetrics {
   weekPriceChangePercent: MarketIntelligenceMetric!
   weekTradedValueIsk: MarketIntelligenceMetric!
   weekVolumeSpike: MarketIntelligenceMetric!
+  yearPriceChangePercent: MarketIntelligenceMetric!
 }
 
 type MarketIntelligencePage {
@@ -313,6 +317,8 @@ enum MarketIntelligenceSort {
   bestBidIsk
   daysSupply
   daysSupply10Percent
+  monthPriceChangePercent
+  quarterPriceChangePercent
   sellDepth
   sellDepth5Percent
   sellDepth10Percent
@@ -323,6 +329,7 @@ enum MarketIntelligenceSort {
   weekPriceChangePercent
   weekTradedValueIsk
   weekVolumeSpike
+  yearPriceChangePercent
 }
 
 type MarketObservation {
@@ -392,6 +399,9 @@ type MarketRead {
   orders(after: String, first: Int = 100, observationId: UUID!, profileId: UUID!, side: MarketOrderSide!, typeId: EveId!): MarketOrderPage
   profiles: [MarketProfile!]
   referencePrices(typeIds: [EveId!]!): MarketReferencePrices
+  widgetDefaultDashboard: MarketWidgetDefaultDashboard!
+  widgetPresetResult(generationId: UUID, presetId: UUID!): MarketWidgetPresetResult!
+  widgetPresets: [MarketWidgetPreset!]!
 }
 
 type MarketReferencePrice {
@@ -410,6 +420,84 @@ type MarketReferencePrices {
 type MarketReplacement {
   attemptedAt: UTCTime!
   status: String!
+}
+
+type MarketWidgetBookSummary {
+  bestAskIsk: Decimal
+  bestBidIsk: Decimal
+  buyUnits5Percent: BigInteger!
+  nullReason: String
+  observationId: UUID!
+  observedAt: UTCTime!
+  profileId: UUID!
+  sellUnits5Percent: BigInteger!
+  spreadIsk: Decimal
+  spreadPercent: Decimal
+  typeId: EveId!
+  validatedAt: UTCTime!
+}
+
+type MarketWidgetDefaultDashboard {
+  entries: [UUID!]!
+  revision: BigInteger!
+}
+
+type MarketWidgetDefinition {
+  enabled: Boolean!
+  kind: String!
+  parameters: MarketWidgetParameters!
+  profileId: UUID!
+  title: String!
+}
+
+type MarketWidgetParameters {
+  availableColumns: [MarketIntelligenceSort!]
+  defaultColumns: [MarketIntelligenceSort!]
+  direction: MarketIntelligenceDirection
+  first: Int
+  groupIds: [EveId!]
+  includeStale: Boolean
+  minimumAverageDailyOrders: Decimal
+  minimumAverageDailyValueIsk: Decimal
+  minimumBaselineDays: Int
+  rowsPerSide: Int
+  sort: MarketIntelligenceSort
+  typeId: EveId
+  typeIds: [EveId!]
+}
+
+type MarketWidgetPreset {
+  definition: MarketWidgetDefinition!
+  presetId: UUID!
+  revision: BigInteger!
+}
+
+type MarketWidgetPresetResult {
+  currentPresetRevision: BigInteger
+  definition: MarketWidgetDefinition
+  generation: MarketIntelligenceGeneration
+  presetId: UUID!
+  presetRevision: BigInteger
+  result: MarketWidgetRankedResult
+  status: String!
+}
+
+type MarketWidgetRankedResult {
+  generation: MarketIntelligenceGeneration!
+  omittedNullSortCount: Int!
+  rowCount: Int!
+  rows(first: Int = 25, offset: Int = 0): [MarketWidgetRankedRow!]!
+  total: Int!
+}
+
+type MarketWidgetRankedRow {
+  bookSource: MarketIntelligenceBookSource
+  groupId: EveId!
+  groupIds: [EveId!]!
+  historySource: MarketIntelligenceHistorySource!
+  metrics: MarketIntelligenceMetrics!
+  name: String!
+  typeId: EveId!
 }
 
 type OwnedCharacter {

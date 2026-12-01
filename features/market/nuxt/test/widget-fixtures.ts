@@ -1,0 +1,163 @@
+import type {
+  MarketWidgetDefinition,
+  MarketWidgetResult,
+  MarketWidgetPreset,
+} from '../src/runtime/app/market-widget-adapters'
+import type { MarketIntelligenceGenerationFieldsFragment } from '../src/runtime/app/market-graphql'
+export const widgetProfileId = '00000000-0000-4000-8000-000000000001'
+export const widgetPresetId = '00000000-0000-4000-8000-000000000011'
+const widgetDefinition: MarketWidgetDefinition = {
+  profileId: widgetProfileId,
+  title: 'Published mineral report',
+  kind: 'ranked-report',
+  enabled: true,
+  parameters: {
+    typeId: null,
+    rowsPerSide: null,
+    typeIds: [],
+    groupIds: [],
+    first: 25,
+    minimumAverageDailyValueIsk: '0',
+    minimumAverageDailyOrders: '0',
+    minimumBaselineDays: 0,
+    includeStale: true,
+    sort: 'averageDailyValueIsk',
+    direction: 'DESC',
+    availableColumns: ['averageDailyValueIsk', 'bestAskIsk'],
+    defaultColumns: ['averageDailyValueIsk', 'bestAskIsk'],
+  },
+}
+export const widgetPreset: MarketWidgetPreset & { definition: MarketWidgetDefinition } = {
+  presetId: widgetPresetId,
+  revision: '1',
+  definition: widgetDefinition,
+}
+const widgetGeneration: MarketIntelligenceGenerationFieldsFragment = {
+  generationId: '00000000-0000-4000-8000-000000000101',
+  profileRevision: '1',
+  policyRevision: '0',
+  formulaVersion: 1,
+  anchorDate: '2026-10-04',
+  bookScope: 'region',
+  historyScope: 'region',
+  publishedAt: '2026-10-05T10:00:00Z',
+  expiresAt: null,
+  catalogueRevision: { buildNumber: '1', ingestVersion: 6, ingestedAt: '2026-10-04T00:00:00Z' },
+}
+const metric = {
+  value: '9007199254740993.123456',
+  nullReason: null,
+  observedDays: 7,
+  windowDays: 7,
+  complete: true,
+}
+export const widgetResult: MarketWidgetResult = {
+  presetId: widgetPresetId,
+  status: 'ready',
+  currentPresetRevision: '1',
+  presetRevision: '1',
+  definition: widgetDefinition,
+  generation: widgetGeneration,
+  result: {
+    generation: widgetGeneration,
+    total: 30,
+    omittedNullSortCount: 0,
+    rowCount: 1,
+    rows: [
+      {
+        typeId: '34',
+        groupId: '18',
+        name: 'Tritanium',
+        historySource: {
+          state: 'supplied',
+          validatedAt: '2026-10-05T00:00:00Z',
+          freshUntil: '2026-10-06T00:00:00Z',
+          contentRevision: '1',
+          lastAttemptAt: '2026-10-05T00:00:00Z',
+          lastFailureClass: null,
+        },
+        bookSource: null,
+        metrics: {
+          baselineWeekIsk: metric,
+          baselineMonthIsk: metric,
+          baselineYearIsk: metric,
+          weekPriceChangePercent: metric,
+          monthPriceChangePercent: metric,
+          quarterPriceChangePercent: metric,
+          yearPriceChangePercent: metric,
+          underpriceMonthPercent: metric,
+          underpriceYearPercent: metric,
+          anchorTradedValueIsk: metric,
+          weekTradedValueIsk: metric,
+          averageDailyValueIsk: metric,
+          averageDailyOrders: metric,
+          anchorVolumeSpike: metric,
+          weekVolumeSpike: metric,
+          bestBidIsk: metric,
+          bestAskIsk: metric,
+          spreadIsk: metric,
+          spreadPercent: metric,
+          sellDepth: metric,
+          sellDepth5Percent: metric,
+          sellDepth10Percent: metric,
+          daysSupply: metric,
+          daysSupply10Percent: metric,
+        },
+      },
+    ],
+  },
+}
+
+const widgetObservation = {
+  observationId: '00000000-0000-4000-8000-000000000201',
+  profileId: widgetProfileId,
+  regionId: '10000002',
+  typeId: '34',
+  observedAt: '2026-10-05T10:00:00Z',
+  validatedAt: '2026-10-05T10:00:00Z',
+  freshUntil: '2026-10-05T10:01:00Z',
+  expectedPages: 1,
+  totalBookOrders: '32',
+}
+export const widgetBook = {
+  profileId: widgetProfileId,
+  typeId: '34',
+  profileRevision: '1',
+  status: 'stale',
+  observation: widgetObservation,
+  summary: {
+    ...widgetObservation,
+    bestAskIsk: '100.00',
+    bestBidIsk: '99.00',
+    spreadIsk: '1.000000',
+    spreadPercent: '1.000000',
+    sellUnits5Percent: '270215977642229730',
+    buyUnits5Percent: '9007199254740991',
+    nullReason: null,
+  },
+}
+export const widgetOrderPage = {
+  observationId: widgetObservation.observationId,
+  observation: widgetObservation,
+  profileRevision: '1',
+  hasMore: true,
+  nextCursor: null,
+  labelsComplete: true,
+  rows: [
+    {
+      orderId: '1',
+      side: 'buy' as const,
+      price: '99.00',
+      volumeRemain: '9007199254740991',
+      locationId: '60003760',
+      solarSystemId: '30000142',
+      locationName: 'Jita IV - Moon 4 - Caldari Navy Assembly Plant',
+      solarSystemSecurityStatus: 0.9,
+      issuedAt: '2026-10-05T10:00:00Z',
+      durationDays: 90,
+      expiryAt: '2027-01-03T10:00:00Z',
+      minimumVolume: '1',
+      range: 'solarsystem',
+    },
+  ],
+}

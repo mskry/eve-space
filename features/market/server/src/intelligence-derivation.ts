@@ -10,6 +10,7 @@ import type {
   MarketIntelligenceUniverseReads,
 } from './intelligence-persistence.js'
 import type { MarketProfileReads } from './persistence.js'
+import { normalizeIntelligenceCatalogueRevision } from './intelligence-report.js'
 
 type DerivationPersistence = Pick<
   MarketIntelligenceGenerationReads,
@@ -20,7 +21,7 @@ type DerivationPersistence = Pick<
     | 'recordMarketIntelligenceCatalogue'
     | 'beginMarketIntelligenceGeneration'
     | 'stageMarketIntelligenceOutputs'
-    | 'publishMarketIntelligenceGeneration'
+    | 'publishMarketWidgetGeneration'
   > &
   Pick<MarketIntelligencePolicyReads, 'readMarketIntelligencePolicy'> &
   Pick<MarketIntelligenceUniverseReads, 'readMarketIntelligenceUniverse'>
@@ -44,7 +45,7 @@ const watchedCatalogueContext = async (context: DerivationContext, profile: Prof
   const fence = { profileId: profile.profileId, profileRevision: profile.revision }
   const accepted = await persistence.recordMarketIntelligenceCatalogue({
     ...fence,
-    catalogueRevision: initial.revision,
+    catalogueRevision: normalizeIntelligenceCatalogueRevision(initial.revision),
   })
   if (accepted.outcome !== 'recorded') return
   const assertCurrent = async () => {
@@ -55,7 +56,7 @@ const watchedCatalogueContext = async (context: DerivationContext, profile: Prof
     if (JSON.stringify(current.revision) === JSON.stringify(initial.revision)) return true
     await persistence.recordMarketIntelligenceCatalogue({
       ...fence,
-      catalogueRevision: current.revision,
+      catalogueRevision: normalizeIntelligenceCatalogueRevision(current.revision),
     })
     return false
   }
@@ -120,7 +121,7 @@ const publishExhausted = async (
 ) => {
   context.signal.throwIfAborted()
   if (!(await context.assertCurrent())) return 'obsolete' as const
-  const result = await context.capabilities.persistence.publishMarketIntelligenceGeneration({
+  const result = await context.capabilities.persistence.publishMarketWidgetGeneration({
     profileId: context.profileId,
     profileRevision: context.expectedRevision,
     generationId: page.generationId,

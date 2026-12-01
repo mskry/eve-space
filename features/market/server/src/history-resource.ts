@@ -20,6 +20,12 @@ import type {
 } from './intelligence-persistence.js'
 import { reconcileMarketIntelligence } from './intelligence-reconciliation.js'
 import { deriveMarketIntelligence } from './intelligence-derivation.js'
+import { materializeMarketWidget } from './widget-materialization.js'
+import type {
+  MarketWidgetMaterializationReads,
+  MarketWidgetMaterializationWrites,
+} from './widget-materialization-persistence.js'
+import type { MarketWidgetRankingReads } from './intelligence-read-persistence.js'
 import type {
   MarketIntelligenceGenerationReads,
   MarketIntelligenceGenerationWrites,
@@ -39,12 +45,15 @@ type HistoryResource = PlatformProfileCollectionResourceImplementation<
     MarketHistorySourceReads &
     MarketIntelligencePolicyReads &
     MarketIntelligenceUniverseReads &
-    MarketIntelligenceGenerationReads,
+    MarketIntelligenceGenerationReads &
+    MarketWidgetMaterializationReads &
+    MarketWidgetRankingReads,
   MarketHistoryWrites &
     MarketHistoryItemFailureWrites &
     MarketHistoryConvergenceWrites &
     MarketIntelligenceUniverseWrites &
-    MarketIntelligenceGenerationWrites
+    MarketIntelligenceGenerationWrites &
+    MarketWidgetMaterializationWrites
 >
 
 type HistorySourceResult = {
@@ -174,10 +183,18 @@ export const marketHistoryResource: HistoryResource = {
       now,
     })
     const derivation = await capabilities.persistence.listDueMarketIntelligenceDerivations({ now })
-    const local = new Set([...reconciliation, ...derivation].map(({ profileId }) => profileId))
+    const materialization = await capabilities.persistence.listDueMarketPresetMaterializations({
+      now,
+    })
+    const local = new Set(
+      [...reconciliation, ...derivation, ...materialization].map(({ profileId }) => profileId),
+    )
     const due = [
       ...new Map(
-        [...history, ...reconciliation, ...derivation].map((entry) => [entry.profileId, entry]),
+        [...history, ...reconciliation, ...derivation, ...materialization].map((entry) => [
+          entry.profileId,
+          entry,
+        ]),
       ).values(),
     ].toSorted(
       (left, right) =>
@@ -205,7 +222,7 @@ export const marketHistoryResource: HistoryResource = {
         await context.capabilities.persistence.listDueMarketIntelligenceReconciliations({
           now: new Date().toISOString(),
         })
-      const selected = await context.capabilities.persistence.selectMarketIntelligenceWork({
+      const selected = await context.capabilities.persistence.selectMarketWidgetWork({
         profileId: profile.profileId,
         profileRevision: profile.revision,
         historyDue: due.length > 0,
@@ -214,6 +231,7 @@ export const marketHistoryResource: HistoryResource = {
       if (selected.kind === 'reconciliation')
         return reconcileMarketIntelligence(context, profile.regionId)
       if (selected.kind === 'derivation') return deriveMarketIntelligence(context, profile)
+      if (selected.kind === 'materialization') return materializeMarketWidget(context)
       if (!selected.kind) return 'obsolete'
     }
     return collectHistoryTargets(context, profile, due)
@@ -224,6 +242,8 @@ export const marketHistoryResource: HistoryResource = {
     await capabilities.persistence.cleanupMarketHistoryRetention({ now, limit: 10_000 })
     signal?.throwIfAborted()
     await capabilities.persistence.cleanupMarketIntelligenceGenerations({ now })
+    signal?.throwIfAborted()
+    await capabilities.persistence.cleanupMarketWidgetMaterializations({})
     signal?.throwIfAborted()
     await capabilities.persistence.cleanupMarketHistoryDemands({ now })
   },

@@ -17,7 +17,7 @@ import type { ModulePersistenceRoutineDescriptor } from '../../src/db/module-per
 describe('module persistence attestation', () => {
   test('pins the installed contract fingerprint after registered migrations', () => {
     expect(installedModulePersistenceContractFingerprint).toBe(
-      'eff344b523e672c26d385bba6b574988717935d2b719cb94c6786881da9b24c6',
+      'f8a64ab697ffdefa97551defeef6b5b36ddf3e173aded72d36c109d87ad9a944',
     )
     expect(
       persistenceContractFingerprintFor(installedModulePersistenceOperations, installedModuleIds),

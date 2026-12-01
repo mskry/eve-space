@@ -58,6 +58,24 @@ export const installedModuleMigrations = [
     exportPath: './migrations/market-008-intelligence-evidence.sql',
   },
   {
+    moduleId: 'market',
+    name: 'market-009-widget-dashboards.sql',
+    packageName: '@eve-space/market-server',
+    exportPath: './migrations/market-009-widget-dashboards.sql',
+  },
+  {
+    moduleId: 'market',
+    name: 'market-010-intelligence-anchor-cutoff.sql',
+    packageName: '@eve-space/market-server',
+    exportPath: './migrations/market-010-intelligence-anchor-cutoff.sql',
+  },
+  {
+    moduleId: 'market',
+    name: 'market-011-intelligence-quarter-window.sql',
+    packageName: '@eve-space/market-server',
+    exportPath: './migrations/market-011-intelligence-quarter-window.sql',
+  },
+  {
     moduleId: 'member-audit',
     name: 'member-audit-001-baseline.sql',
     packageName: '@eve-space/member-audit-server',

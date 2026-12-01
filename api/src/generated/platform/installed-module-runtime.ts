@@ -61,6 +61,13 @@ export const installedModuleOrganizationAdmissionScopes = [
   {
     publisherPackage: '@eve-space/market-manifest',
     moduleId: 'market',
+    admissionScope: 'organization:v1:market:member:market.manage',
+    audience: 'member',
+    requiredPermission: 'market.manage',
+  },
+  {
+    publisherPackage: '@eve-space/market-manifest',
+    moduleId: 'market',
     admissionScope: 'organization:v1:market:member:market.structure.read',
     audience: 'member',
     requiredPermission: 'market.structure.read',

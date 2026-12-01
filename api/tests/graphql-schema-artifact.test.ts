@@ -25,8 +25,17 @@ const marketDocuments = separateOperations(
   ),
 )
 
+const protectedMarketOperations = new Set([
+  'MarketPriceMovers',
+  'MarketSupply',
+  'MarketUnderpricing',
+  'MarketTradedValue',
+  'MarketVolumeSpikes',
+  'MarketWidgetPreview',
+])
+
 test.each(Object.entries(marketDocuments))(
-  'Market %s fits the actual public selection policy',
+  'Market %s fits the actual access and selection policy',
   (operationName, document) => {
     const verdict = analyzeGraphQLSelection(
       applicationGraphQLSchema,
@@ -37,12 +46,19 @@ test.each(Object.entries(marketDocuments))(
         profileId: '00000000-0000-4000-8000-000000000001',
         observationId: '00000000-0000-4000-8000-000000000002',
         typeId: '587',
+        firstTypeId: '34',
+        secondTypeId: '35',
+        from: '2026-10-01',
+        through: '2026-10-05',
+        presetId: '00000000-0000-4000-8000-000000000003',
+        first: 25,
+        input: { profileId: '00000000-0000-4000-8000-000000000001', first: 25 },
         side: 'sell',
         after: 'opaque',
       },
       applicationGraphQLPolicies,
     )
-    expect(verdict.private).toBe(false)
+    expect(verdict.private).toBe(protectedMarketOperations.has(operationName))
     expect(verdict.cost).toBeLessThanOrEqual(5000)
     expect(verdict.rows).toBeLessThanOrEqual(1000)
   },

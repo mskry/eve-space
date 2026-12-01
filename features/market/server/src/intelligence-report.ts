@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import {
   intelligenceQuantity,
-  intelligenceMetrics,
+  storedIntelligenceMetrics,
   intelligenceSourceState,
 } from './intelligence-representation.js'
 
@@ -12,6 +12,23 @@ export const intelligenceCatalogueRevision = z.strictObject({
   ingestVersion: intelligenceId,
   ingestedAt: intelligenceTime,
 })
+const postgresTimestamp =
+  /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}(?:\.\d+)?)([+-]\d{2})(?::?(\d{2}))?$/
+/**
+ * Core data reports SDE ingestion times in PostgreSQL text form (`2026-09-28 20:31:57.967648+00`).
+ * Intelligence stores and compares them as ISO 8601, so rewrite the separator and offset only;
+ * the digits, and therefore equality between two readings of one revision, are preserved.
+ */
+export const normalizeIntelligenceCatalogueRevision = <
+  Revision extends { readonly ingestedAt: string },
+>(
+  revision: Revision,
+): Revision => {
+  const match = postgresTimestamp.exec(revision.ingestedAt)
+  if (!match) return revision
+  const [, date, time, hours, minutes] = match
+  return { ...revision, ingestedAt: `${date}T${time}${hours}:${minutes ?? '00'}` }
+}
 export const intelligenceHistorySource = z.strictObject({
   state: intelligenceSourceState,
   validatedAt: z.nullable(intelligenceTime),
@@ -49,7 +66,7 @@ export const intelligenceRow = z.strictObject({
   name: z.string().min(1).max(500),
   historySource: intelligenceHistorySource,
   bookSource: z.nullable(intelligenceBookSource),
-  metrics: intelligenceMetrics,
+  metrics: storedIntelligenceMetrics,
 })
 export const intelligenceCoverageCounts = z.strictObject({
   eligibleCount: z.number().int().min(0).max(32000),

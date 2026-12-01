@@ -244,6 +244,39 @@ it('allows only declared read persistence on public routes', () => {
   )
 })
 
+it('limits configuration audit writes to exact authenticated member routes', () => {
+  const declaration = manifest('alpha', {
+    persistenceOperation: {
+      id: 'save-preset',
+      method: 'savePreset',
+      exportName: 'savePresetOperation',
+      mode: 'write',
+    },
+  })
+  Object.assign(declaration.server.persistenceOperations[0]!, {
+    configurationAudit: { targetKind: 'widget-preset', targetInput: 'id' },
+  })
+  Object.assign(declaration.server.routes[0]!, {
+    authorization: 'authenticated-session',
+    audience: 'member',
+  })
+  declaration.server.activityProviders[0]!.persistenceOperations = []
+  declaration.server.resources[0]!.persistence = { projection: [], materialization: [] }
+  expect(() =>
+    validatePlatformModuleManifests([declaration], coreModuleValidationAuthorities),
+  ).not.toThrow()
+  declaration.server.resources[0]!.persistence.materialization = [{ operationId: 'save-preset' }]
+  expect(validationErrorMessage(declaration)).toContain('cannot grant background capabilities')
+  declaration.server.resources[0]!.persistence.materialization = []
+  declaration.server.routes[0]!.authorization = 'public'
+  expect(validationErrorMessage(declaration)).toContain(
+    'requires an authenticated member caller route',
+  )
+  declaration.server.routes[0]!.authorization = 'authenticated-session'
+  declaration.server.routes[0]!.persistenceOperations = []
+  expect(validationErrorMessage(declaration)).toContain('requires an exact route grant')
+})
+
 describe('platform module declarations', () => {
   it('compiles unknown candidates into stable canonical order without partial output', () => {
     const alpha = manifest('alpha')

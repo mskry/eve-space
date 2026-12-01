@@ -35,6 +35,10 @@ const schema = z.object({
   DATABASE_URL: z.url(),
   DATABASE_POOL_MAX: positiveInteger.default(10),
   WEB_ORIGIN: z.url().default('http://localhost:3000'),
+  LOCAL_MARKET_MANAGEMENT_USER_ID: z.preprocess(
+    (value) => (isBlankEnvironmentValue(value) ? undefined : value),
+    z.uuid().optional(),
+  ),
   EVE_CLIENT_ID: optionalValue,
   EVE_CLIENT_SECRET: optionalValue,
   EVE_CALLBACK_URL: z.url().default('http://localhost:8788/auth/eve/callback'),
@@ -94,6 +98,22 @@ const schema = z.object({
  * is rejected at startup instead.
  */
 const schemaWithInvariants = schema.superRefine((values, context) => {
+  if (
+    values.LOCAL_MARKET_MANAGEMENT_USER_ID &&
+    (values.NODE_ENV !== 'development' ||
+      ![values.WEB_ORIGIN, values.EVE_CALLBACK_URL].every((value) => {
+        const url = new URL(value)
+        return (
+          url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+        )
+      }))
+  ) {
+    context.addIssue({
+      code: 'custom',
+      message: 'Local Market management requires development mode and HTTP loopback URLs',
+      path: ['LOCAL_MARKET_MANAGEMENT_USER_ID'],
+    })
+  }
   // A refresh holds the per-character advisory lock across the SSO discovery and token calls. If
   // the lock timeout is not longer than that, a second replica aborts with 55P03 instead of waiting
   // for the winner and reading its rotated token, which is the whole point of the lock.

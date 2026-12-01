@@ -8,11 +8,15 @@ import { lockCurrentOrganization } from './organization-lock.js'
 
 export const expiredGroupAssignmentReason = 'Group assignment expired.'
 
-export async function expireCurrentOrganizationGroupAssignments(now: Date) {
-  await db.transaction(async (transaction) => {
+export const expireCurrentOrganizationGroupAssignments = async (
+  now: Date,
+  outerTransaction?: DatabaseTransaction,
+) => {
+  const expire = async (transaction: DatabaseTransaction) => {
     const organization = await lockCurrentOrganization(transaction)
     await expireOrganizationGroupAssignments(transaction, organization, now)
-  })
+  }
+  return outerTransaction ? expire(outerTransaction) : db.transaction(expire)
 }
 
 export async function expireOrganizationGroupAssignments(

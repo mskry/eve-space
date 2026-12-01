@@ -69,16 +69,41 @@ export const selectMarketIntelligenceWorkOperation = definePlatformPersistenceOp
   maximumInputBytes: 512,
   maximumOutputBytes: 256,
 })
+/**
+ * Anchors on the latest EVE trading day, which rolls over at the 11:05 UTC history refresh, and
+ * freezes 7-, 30-, 90- and 365-date history windows.
+ */
 export const beginMarketIntelligenceGenerationOperation = definePlatformPersistenceOperation({
-  id: 'begin-market-intelligence-generation-snapshot',
+  id: 'begin-market-intelligence-generation-with-quarter',
   method: 'beginMarketIntelligenceGeneration',
-  revision: 2,
+  revision: 4,
   mode: 'write',
   inputSchema: beginGenerationInputSchema,
   outputSchema: beginGenerationOutputSchema,
   maximumInputBytes: platformPersistencePayloadMaximumBytes,
   maximumOutputBytes: 256,
 })
+export const cutoffBeginMarketIntelligenceGenerationOperation = definePlatformPersistenceOperation({
+  id: 'begin-market-intelligence-generation-at-cutoff',
+  method: 'cutoffBeginMarketIntelligenceGeneration',
+  revision: 3,
+  mode: 'write',
+  inputSchema: beginGenerationInputSchema,
+  outputSchema: beginGenerationOutputSchema,
+  maximumInputBytes: platformPersistencePayloadMaximumBytes,
+  maximumOutputBytes: 256,
+})
+export const snapshotBeginMarketIntelligenceGenerationOperation =
+  definePlatformPersistenceOperation({
+    id: 'begin-market-intelligence-generation-snapshot',
+    method: 'snapshotBeginMarketIntelligenceGeneration',
+    revision: 2,
+    mode: 'write',
+    inputSchema: beginGenerationInputSchema,
+    outputSchema: beginGenerationOutputSchema,
+    maximumInputBytes: platformPersistencePayloadMaximumBytes,
+    maximumOutputBytes: 256,
+  })
 export const legacyBeginMarketIntelligenceGenerationOperation = definePlatformPersistenceOperation({
   id: 'begin-market-intelligence-generation',
   method: 'legacyBeginMarketIntelligenceGeneration',
@@ -130,6 +155,17 @@ export const publishMarketIntelligenceGenerationOperation = definePlatformPersis
   maximumInputBytes: 512,
   maximumOutputBytes: 256,
 })
+
+export const publishMarketWidgetGenerationOperation = definePlatformPersistenceOperation({
+  revision: publishMarketIntelligenceGenerationOperation.revision,
+  mode: publishMarketIntelligenceGenerationOperation.mode,
+  inputSchema: publishMarketIntelligenceGenerationOperation.inputSchema,
+  outputSchema: publishMarketIntelligenceGenerationOperation.outputSchema,
+  maximumInputBytes: publishMarketIntelligenceGenerationOperation.maximumInputBytes,
+  maximumOutputBytes: publishMarketIntelligenceGenerationOperation.maximumOutputBytes,
+  id: 'publish-market-widget-generation',
+  method: 'publishMarketWidgetGeneration',
+})
 export const cleanupMarketIntelligenceGenerationsOperation = definePlatformPersistenceOperation({
   id: 'cleanup-market-intelligence-generations',
   method: 'cleanupMarketIntelligenceGenerations',
@@ -154,10 +190,11 @@ const marketIntelligenceGenerationPersistenceOperations = {
   'record-market-intelligence-catalogue': recordMarketIntelligenceCatalogueOperation,
   'list-due-market-intelligence-derivations': listDueMarketIntelligenceDerivationsOperation,
   'select-market-intelligence-work': selectMarketIntelligenceWorkOperation,
-  'begin-market-intelligence-generation-snapshot': beginMarketIntelligenceGenerationOperation,
+  'begin-market-intelligence-generation-with-quarter': beginMarketIntelligenceGenerationOperation,
   'read-market-intelligence-input-page': readMarketIntelligenceInputPageOperation,
   'stage-market-intelligence-outputs': stageMarketIntelligenceOutputsOperation,
   'publish-market-intelligence-generation': publishMarketIntelligenceGenerationOperation,
+  'publish-market-widget-generation': publishMarketWidgetGenerationOperation,
   'cleanup-market-intelligence-generations': cleanupMarketIntelligenceGenerationsOperation,
 } as const
 export type MarketIntelligenceGenerationReads = PlatformPersistenceMethodsFor<
@@ -169,9 +206,10 @@ export type MarketIntelligenceGenerationWrites = PlatformPersistenceMethodsFor<
   readonly [
     'record-market-intelligence-catalogue',
     'select-market-intelligence-work',
-    'begin-market-intelligence-generation-snapshot',
+    'begin-market-intelligence-generation-with-quarter',
     'stage-market-intelligence-outputs',
     'publish-market-intelligence-generation',
+    'publish-market-widget-generation',
     'cleanup-market-intelligence-generations',
   ]
 >

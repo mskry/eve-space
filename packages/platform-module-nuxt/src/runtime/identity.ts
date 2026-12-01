@@ -10,6 +10,8 @@ export interface PlatformIdentity {
   }>
   readonly authenticated: ComputedRef<boolean>
   readonly organizationAuthorized: ComputedRef<boolean>
+  readonly localMarketManagement?: ComputedRef<boolean>
+  readonly modulePermissions?: ComputedRef<readonly string[]>
   readonly organizationVersion: ComputedRef<number>
   readonly characters: ComputedRef<
     readonly {

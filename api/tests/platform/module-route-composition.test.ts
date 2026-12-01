@@ -200,6 +200,88 @@ const organizationContext = {
   state: 'compliant' as const,
 }
 
+test('protects Market management before handlers for anonymous, deployment-only, denied, revoked, and stale-version callers', async () => {
+  vi.clearAllMocks()
+  mocks.isInstalledModuleContributionEnabled.mockResolvedValue(true)
+  mocks.findSession.mockResolvedValue({
+    mainCharacter: {
+      allianceId: null,
+      characterId: 9001,
+      corporationId: 98_000_001,
+      isMain: true,
+      name: 'Main',
+    },
+    userId: 'user-1',
+  })
+  const handler = vi.fn((context: Context<PlatformAuthenticatedSessionRouteEnv>) =>
+    context.json({ managed: true }),
+  )
+  const declaration = {
+    ...organizationDeclaration,
+    moduleId: 'market',
+    requiredPermission: 'market.manage',
+  } as const
+  const app = new Hono().route(
+    '/api/modules/market/widget-presets',
+    platformModuleRouteComposers['authenticated-session'](
+      'market',
+      declaration,
+      new Hono<PlatformAuthenticatedSessionRouteEnv>()
+        .get('/', handler)
+        .put('/default-dashboard', handler),
+    ),
+  )
+  const path = '/api/modules/market/widget-presets'
+  expect((await app.request(path)).status).toBe(401)
+  expect(
+    (await app.request(path, { headers: { cookie: 'eve_space_admin_session=administrator' } }))
+      .status,
+  ).toBe(401)
+  const headers = {
+    cookie: 'eve_space_session=session-token',
+    Origin: env.WEB_ORIGIN,
+    'Content-Type': 'application/json',
+  }
+  mocks.authorizeOrganizationContribution.mockResolvedValue({
+    authorized: false,
+    reason: 'permission',
+  })
+  expect((await app.request(path, { headers })).status).toBe(403)
+  expect(handler).not.toHaveBeenCalled()
+  expect(mocks.authorizeOrganizationContribution).toHaveBeenCalledWith(
+    'user-1',
+    organizationContext,
+    expect.objectContaining({ moduleId: 'market', requiredPermission: 'market.manage' }),
+    undefined,
+    undefined,
+  )
+  mocks.authorizeOrganizationContribution.mockResolvedValue({
+    authorized: true,
+    context: {
+      audience: 'member',
+      entitlementScope: 'all',
+      organizationVersion: 7,
+      requiredPermission: 'market.manage',
+    },
+  })
+  expect((await app.request(path, { headers })).status).toBe(200)
+  expect(handler).toHaveBeenCalledOnce()
+  mocks.authorizeOrganizationContribution.mockResolvedValue({
+    authorized: false,
+    reason: 'permission',
+  })
+  expect(
+    (await app.request(path + '/default-dashboard', { headers, method: 'PUT', body: '{}' })).status,
+  ).toBe(403)
+  mocks.authorizeOrganizationContribution.mockResolvedValue({
+    authorized: false,
+    reason: 'organization-version',
+  })
+  expect((await app.request(path, { headers })).status).toBe(403)
+  expect(handler).toHaveBeenCalledOnce()
+  expect(mocks.findAdminSession).not.toHaveBeenCalled()
+})
+
 describe('platform module route composition', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -708,6 +790,8 @@ describe('platform module route composition', () => {
       'user-1',
       organizationContext,
       reviewerAccountDeclaration,
+      undefined,
+      undefined,
     )
     expect(mocks.resolveOrganizationReviewerTarget).toHaveBeenCalledWith({
       organizationVersion: 7,

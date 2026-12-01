@@ -1,8 +1,8 @@
 import { useQuery } from '@pinia/colada'
-import { readPlatformApiResponse } from '@eve-space/platform-module-nuxt/runtime'
 import { computed, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 import type { MarketCatalogueRevision, MarketType } from './market-catalogue-types'
 import { createMarketSearch } from './market-search'
+import { marketCatalogueSearchIndexQuery } from './market-catalogue-queries'
 
 interface MarketCatalogueSource {
   readonly key: string
@@ -27,27 +27,12 @@ export const useMarketSearch = (
   query: Ref<string>,
   includeIndex: Readonly<Ref<boolean>>,
 ) => {
-  const api = usePlatformApi()
+  const searchIndexOptions = marketCatalogueSearchIndexQuery()
   const active = computed(() => query.value.trim().length >= 4)
   const revisionKey = computed(() => source.value?.key ?? '')
-  const indexQuery = useQuery(() => ({
-    key: ['market', 'catalogue', revisionKey.value, 'search-index'],
-    enabled:
-      import.meta.client && Boolean(revisionKey.value) && (active.value || includeIndex.value),
-    query: async ({ signal }) => {
-      const revision = revisionKey.value
-      const result = await readPlatformApiResponse(
-        await api.api.modules.market.catalogue.body[':revision']['search-index'].$get(
-          { param: { revision } },
-          { init: { signal } },
-        ),
-        'Market search index is unavailable.',
-      )
-      if (result.kind !== 'search-index') throw new Error('Invalid market search index')
-      performance.mark('market-index-decoded')
-      return result
-    },
-  }))
+  const indexQuery = useQuery(() =>
+    searchIndexOptions(revisionKey.value, active.value || includeIndex.value),
+  )
   const index = computed(() => {
     const candidate = indexQuery.data.value
     const current = source.value

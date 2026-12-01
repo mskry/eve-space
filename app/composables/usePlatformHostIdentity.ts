@@ -39,12 +39,25 @@ export const usePlatformHostIdentity = () => {
       }
     }),
     authenticated: computed(() => authSession.value.authenticated),
+    localMarketManagement: computed(
+      () =>
+        organizationReady.value === 'ready' &&
+        authSession.value.authenticated &&
+        organizationQuery.data.value?.localMarketManagement === true,
+    ),
     characters,
     organizationAuthorized: computed(
       () =>
         organizationReady.value === 'ready' &&
         authSession.value.authenticated &&
         organizationQuery.data.value?.memberAccess === true,
+    ),
+    modulePermissions: computed(() =>
+      organizationReady.value === 'ready' &&
+      authSession.value.authenticated &&
+      organizationQuery.data.value?.memberAccess === true
+        ? organizationQuery.data.value.modulePermissions
+        : [],
     ),
     organizationVersion: computed(() =>
       organizationReady.value === 'ready'

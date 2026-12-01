@@ -4,6 +4,8 @@ import {
   defaultMarketIntelligencePolicy,
   validateMarketIntelligencePolicy,
 } from '../src/intelligence-policy.js'
+import { saveMarketIntelligencePolicyOperation } from '../src/intelligence-persistence.js'
+import { normalizeIntelligenceCatalogueRevision } from '../src/intelligence-report.js'
 
 const revision = { buildNumber: 3552227, ingestVersion: 6, ingestedAt: '2026-10-04T00:00:00Z' }
 const group = (id: number, parentId: number | null = null) => ({
@@ -177,5 +179,41 @@ describe('Market intelligence universe', () => {
         tree,
       ),
     ).toThrow('bound')
+  })
+})
+
+describe('Market intelligence catalogue revisions from core data', () => {
+  const stored = {
+    buildNumber: 3552227,
+    ingestVersion: 6,
+    ingestedAt: '2026-09-28 20:31:57.967648+00',
+  }
+
+  test('rewrite PostgreSQL text timestamps to ISO without losing precision', () => {
+    expect(normalizeIntelligenceCatalogueRevision(stored)).toEqual({
+      ...stored,
+      ingestedAt: '2026-09-28T20:31:57.967648+00:00',
+    })
+    expect(normalizeIntelligenceCatalogueRevision(revision)).toBe(revision)
+  })
+
+  test('produce a universe revision the policy write contract accepts', () => {
+    const universe = buildMarketIntelligenceUniverse(
+      { ...tree, revision: stored },
+      { ...index, revision: stored },
+      policy,
+      profile,
+    )
+    expect(
+      saveMarketIntelligencePolicyOperation.inputSchema.safeParse({
+        profileId: '00000000-0000-4000-8000-000000000001',
+        profileRevision: 2,
+        expectedPolicyRevision: 0,
+        enabled: true,
+        ignoredGroupIds: [614],
+        catalogueRevision: universe.revision,
+        requestId: '00000000-0000-4000-8000-000000000002',
+      }).success,
+    ).toBe(true)
   })
 })

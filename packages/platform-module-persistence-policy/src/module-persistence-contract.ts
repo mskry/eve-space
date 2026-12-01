@@ -1,5 +1,9 @@
 import { createHash } from 'node:crypto'
-import type { PlatformPersistenceOperationMode } from '@eve-space/platform-module-contract/persistence'
+import { canonicalizePlatformConfigurationAudit } from '@eve-space/platform-module-contract/persistence'
+import type {
+  PlatformConfigurationAudit,
+  PlatformPersistenceOperationMode,
+} from '@eve-space/platform-module-contract/persistence'
 
 interface ModulePersistenceContractOperation {
   readonly moduleId: string
@@ -11,6 +15,7 @@ interface ModulePersistenceContractOperation {
   readonly schemaName: string
   readonly routineName: string
   readonly definitionFingerprint: string
+  readonly configurationAudit?: PlatformConfigurationAudit
   readonly grants?: {
     readonly routes: readonly string[]
     readonly activityProviders: readonly string[]
@@ -41,6 +46,7 @@ export function createModulePersistenceContractFingerprint(
           routineName,
           definitionFingerprint,
           grants,
+          configurationAudit,
         }) => ({
           moduleId,
           operationId,
@@ -51,6 +57,9 @@ export function createModulePersistenceContractFingerprint(
           schemaName,
           routineName,
           definitionFingerprint,
+          ...(configurationAudit && {
+            configurationAudit: canonicalizePlatformConfigurationAudit(configurationAudit),
+          }),
           grants: grants
             ? {
                 routes: grants.routes,

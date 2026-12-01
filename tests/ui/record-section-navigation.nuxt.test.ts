@@ -24,6 +24,26 @@ afterEach(() => {
 })
 
 describe('RecordSectionNavigation', () => {
+  it('keeps query-based sections distinct and updates the current link without changing the path', async () => {
+    currentRoute.path = '/market'
+    const marketEntries = [
+      { id: 'items', label: 'ITEMS', to: '/market?typeId=34' },
+      { id: 'minerals', label: 'MINERALS', to: '/market?typeId=34&section=minerals' },
+    ]
+    const wrapper = await mountSuspended(RecordSectionNavigation, {
+      global: { stubs: { NuxtLink: RouterLinkStub } },
+      props: { entries: marketEntries, label: 'Market sections', currentId: 'minerals' },
+      route: false,
+    })
+    mountedWrappers.push(wrapper)
+
+    expect(wrapper.findAll('[aria-current="page"]')).toHaveLength(1)
+    expect(wrapper.get('[aria-current="page"]').text()).toBe('MINERALS')
+    await wrapper.setProps({ currentId: 'items' })
+    expect(wrapper.findAll('[aria-current="page"]')).toHaveLength(1)
+    expect(wrapper.get('[aria-current="page"]').text()).toBe('ITEMS')
+  })
+
   it('marks only the matching section current', async () => {
     currentRoute.path = '/characters/42/history'
     const wrapper = await mountSuspended(RecordSectionNavigation, {

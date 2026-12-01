@@ -148,3 +148,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isPositiveInteger(value: unknown) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
 }
+
+export const definePlatformPublicQueryOptions = <
+  Params,
+  TData,
+  TError = Error,
+  TDataInitial extends TData | undefined = undefined,
+>(
+  setupOptions: (
+    params: Params,
+  ) => Omit<ClassifiedQueryOptions<TData, TError, TDataInitial>, 'esiPersistence'>,
+): ((params: Params) => DefineQueryOptionsTagged<TData, TError, TDataInitial>) =>
+  defineEsiQueryOptions((params: Params) => ({
+    ...setupOptions(params),
+    esiPersistence: { kind: 'public-esi' },
+  }))
