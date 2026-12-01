@@ -78,7 +78,7 @@ export const intelligenceMetrics = z.strictObject({
 })
 
 /** Period price changes added after the first published generations, with their window sizes. */
-export const intelligencePeriodPriceChanges = {
+const intelligencePeriodPriceChanges = {
   monthPriceChangePercent: 30,
   quarterPriceChangePercent: 90,
   yearPriceChangePercent: 365,

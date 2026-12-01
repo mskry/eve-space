@@ -14,14 +14,14 @@ import { intelligenceQuantity, intelligenceMetrics } from './intelligence-repres
 import { intelligenceDecimal } from './intelligence-arithmetic.js'
 import { parsePriceCents } from './order-depth.js'
 
-export const marketWidgetBounds = { presets: 24, entries: 24, dashboards: 8 } as const
+const marketWidgetBounds = { presets: 24, entries: 24, dashboards: 8 } as const
 const unique = <Value>(values: readonly Value[]) => new Set(values).size === values.length
 const columnSet = z
   .array(intelligenceMetricId)
   .min(1)
   .max(21)
   .refine(unique, 'Columns must be unique')
-export const rankedWidgetParameters = z
+const rankedWidgetParameters = z
   .strictObject(intelligencePresetParameters.shape)
   .extend({
     availableColumns: columnSet,
@@ -100,7 +100,6 @@ export const marketWidgetDefaultDashboard = z.strictObject({
   entries: marketWidgetDashboardEntries,
 })
 export type MarketWidgetDefinition = z.infer<typeof marketWidgetDefinition>
-export type MarketWidgetPreset = z.infer<typeof marketWidgetPreset>
 
 export const marketWidgetRankedRow = z.strictObject(intelligenceRow.shape).extend({
   groupIds: z.array(intelligenceId).max(4000),

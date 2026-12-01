@@ -122,8 +122,8 @@ export const marketWidgetBuyRange = (range: string) => {
 export const marketWidgetShortPlace = (name: string | null, id: string) =>
   name?.split(' - ')[0] ?? `Location ${id}`
 
-export type MarketWidgetMetricUnit = 'isk' | 'percent' | 'ratio' | 'units' | 'days' | 'orders'
-export interface MarketWidgetMetricMeta {
+type MarketWidgetMetricUnit = 'isk' | 'percent' | 'ratio' | 'units' | 'days' | 'orders'
+interface MarketWidgetMetricMeta {
   readonly label: string
   readonly short: string
   readonly group: string

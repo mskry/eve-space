@@ -24,7 +24,7 @@ const mainCharacter = {
   allianceId: null,
   isMain: true,
 }
-export const secondWidgetPreset = {
+const secondWidgetPreset = {
   ...widgetPreset,
   presetId: '00000000-0000-4000-8000-000000000012',
   definition: { ...widgetPreset.definition, title: 'Second published report' },

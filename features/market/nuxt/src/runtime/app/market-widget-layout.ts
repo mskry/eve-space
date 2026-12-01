@@ -1,6 +1,5 @@
 import type { MarketWidgetDefinition } from './market-widget-adapters'
 
-export const marketWidgetLayoutVersion = 2
 export const marketWidgetLayoutKey = 'eve-space:market-widget-layouts'
 export interface MarketWidgetEntry {
   readonly presetId: string

@@ -6,7 +6,7 @@ import type {
 import type { MarketIntelligenceGenerationFieldsFragment } from '../src/runtime/app/market-graphql'
 export const widgetProfileId = '00000000-0000-4000-8000-000000000001'
 export const widgetPresetId = '00000000-0000-4000-8000-000000000011'
-export const widgetDefinition: MarketWidgetDefinition = {
+const widgetDefinition: MarketWidgetDefinition = {
   profileId: widgetProfileId,
   title: 'Published mineral report',
   kind: 'ranked-report',
@@ -32,7 +32,7 @@ export const widgetPreset: MarketWidgetPreset & { definition: MarketWidgetDefini
   revision: '1',
   definition: widgetDefinition,
 }
-export const widgetGeneration: MarketIntelligenceGenerationFieldsFragment = {
+const widgetGeneration: MarketIntelligenceGenerationFieldsFragment = {
   generationId: '00000000-0000-4000-8000-000000000101',
   profileRevision: '1',
   policyRevision: '0',
@@ -108,7 +108,7 @@ export const widgetResult: MarketWidgetResult = {
   },
 }
 
-export const widgetObservation = {
+const widgetObservation = {
   observationId: '00000000-0000-4000-8000-000000000201',
   profileId: widgetProfileId,
   regionId: '10000002',

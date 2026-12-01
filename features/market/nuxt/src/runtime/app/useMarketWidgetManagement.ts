@@ -27,7 +27,7 @@ export interface MarketWidgetPresetEdit extends MarketWidgetEditSnapshot {
 export interface MarketWidgetWatchEdit extends MarketWidgetEditSnapshot {
   readonly profileId: string
 }
-export interface MarketWidgetCommandOutcome {
+interface MarketWidgetCommandOutcome {
   readonly status: 'success' | 'conflict' | 'denied' | 'failed' | 'busy'
   readonly message: string
 }
