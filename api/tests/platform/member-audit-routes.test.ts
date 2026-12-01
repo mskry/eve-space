@@ -454,6 +454,8 @@ describe('full-root Member Audit routes', () => {
         reviewerUserId,
         organizationSession,
         expect.objectContaining({ requiredPermission: permission }),
+        undefined,
+        undefined,
       )
     }
     expect(mocks.recordSensitiveAccess).toHaveBeenCalledTimes(5)

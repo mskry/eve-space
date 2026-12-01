@@ -62,6 +62,7 @@ describe('organization session context', () => {
         organizationVersion: 7,
         userId,
       }),
+      undefined,
     )
   })
 
