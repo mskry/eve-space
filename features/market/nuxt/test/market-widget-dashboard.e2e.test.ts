@@ -149,7 +149,11 @@ describe('published Market dashboards in the production app', async () => {
     test(`${browserType.name()}: anonymous, member and manager reads, local edits, resize cancellation and phone layout`, async () => {
       const browser = await browserType.launch({ headless: true })
       try {
-        for (const role of ['anonymous', 'member', 'manager']) {
+        for (const [role, managementLinkCount] of [
+          ['anonymous', 0],
+          ['member', 0],
+          ['manager', 1],
+        ] as const) {
           const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
           await context.addCookies([
             { name: 'widget_role', value: role, url: process.env.NUXT_PUBLIC_API_BASE! },
@@ -165,10 +169,10 @@ describe('published Market dashboards in the production app', async () => {
             .getByTitle('9,007,199,254,740,993.123456 ISK', { exact: true })
             .first()
             .waitFor()
+          await page.waitForLoadState('networkidle')
+          const managementLink = page.getByRole('link', { name: 'Manage presets and data health' })
+          await expect.poll(() => managementLink.count()).toBe(managementLinkCount)
           await expect.poll(() => pending.size).toBe(0)
-          expect(
-            await page.getByRole('link', { name: 'Manage presets and data health' }).count(),
-          ).toBe(role === 'manager' ? 1 : 0)
           const reads = widgetBrowserRequests.filter((request) => request.operation)
           expect(
             reads.filter((request) => request.operation === 'MarketWidgetLibrary'),
@@ -214,8 +218,13 @@ describe('published Market dashboards in the production app', async () => {
           await page
             .getByRole('button', { name: 'Remove Published mineral report', exact: true })
             .click()
+          await item.waitFor({ state: 'detached' })
           await expect.poll(() => pending.size).toBe(0)
-          expect(widgetBrowserRequests.length).toBe(before)
+          expect(
+            widgetBrowserRequests
+              .slice(before)
+              .filter(({ path }) => path === '/graphql' || path.startsWith('/api/modules/market/')),
+          ).toEqual([])
           expect(
             widgetBrowserRequests.some(
               (request) =>

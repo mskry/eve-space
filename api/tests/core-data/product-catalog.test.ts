@@ -16,7 +16,7 @@ describe('core-data product catalog', () => {
       permittedContexts: ['route'],
       requestBound: 1,
       revisionStrategy: 'gateway-observation',
-      sourceAuthority: 'esi-gateway',
+      sourceAuthority: 'composed',
     })
     expect(getCoreDataProductDefinition('market-catalogue')).toMatchObject({
       method: 'marketCatalogue',

@@ -30,6 +30,7 @@ beforeAll(async () => {
     .start()
   containerRunning = true
   redisUrl = `redis://${container.getHost()}:${container.getMappedPort(6379)}`
+  await waitForRedis()
 })
 
 afterEach(async () => {

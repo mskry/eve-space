@@ -6,12 +6,12 @@ import {
 } from '../scripts/check-documentation.ts';
 
 describe('documentation consistency validation', () => {
-  it('accepts exactly all 233 operation references and snippets and 39 domain indexes', async () => {
+  it('accepts exactly all 208 operation references and snippets and 39 domain indexes', async () => {
     const inspection = await inspectDocumentationConsistency();
 
     expect(validateDocumentationConsistency(inspection)).toMatchObject({
       domainCount: 39,
-      operationCount: 233,
+      operationCount: 208,
     });
   });
 

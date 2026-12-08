@@ -22,7 +22,7 @@ import type {
 } from '../scripts/generate/generation-contracts.ts';
 import { makeTemporaryDirectory } from './helpers/temporary-directory.js';
 
-const operationCount = 233;
+const operationCount = 208;
 const domainCount = 39;
 const representativePaths = [
   'authenticated.ts',

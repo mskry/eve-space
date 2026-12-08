@@ -407,9 +407,9 @@ describe('callable ESI feature execution', () => {
         encodeRequest: () => ({}),
         map: ({ data }) => data,
         name: 'callable-wrong-descriptor',
-        operation: 'universe-races',
+        operation: 'universe-resolve-names',
       }),
-    ).toThrow('binds SDK operation GetStatus instead of GetUniverseRaces')
+    ).toThrow('binds SDK operation GetStatus instead of PostUniverseNames')
   })
 })
 

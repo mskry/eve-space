@@ -15,7 +15,7 @@ const client = new EsiClient();
 const status = await client.status.get();
 ```
 
-`new EsiClient()` uses the standard ESI base URL and the package's pinned compatibility date, **2026-08-18**.
+`new EsiClient()` uses the standard ESI base URL and the package's pinned compatibility date, **2026-11-19**.
 
 For one domain without loading the aggregate client, construct it from its subpath:
 
@@ -69,7 +69,7 @@ Call `controller.abort()` to cancel credential acquisition, fetch, or response r
 - Successful JSON responses are validated with generated Zod schemas by default. Set `validateResponses: false` to opt out.
 - Typed request validation is off by default; opt in with `validateRequests: true`. Generic operation arguments are always validated before network activity.
 - Domain methods return bare validated data. Use `client.<domain>.withMetadata().<method>(...)` for an `EsiResponse<T>` containing status, bounded headers, request ID, pagination, cache and `maxAgeSeconds`, `retryAfterSeconds`, route-group rate limits, and legacy ESI error-limit metadata.
-- Compatibility date `2026-08-18` is pinned by default. Override it on the client with `new EsiClient({ compatibilityDate: 'YYYY-MM-DD' })` or in a domain method's final options object.
+- Compatibility date `2026-11-19` is pinned by default. Override it on the client with `new EsiClient({ compatibilityDate: 'YYYY-MM-DD' })` or in a domain method's final options object.
 - Each operation invocation calls the configured fetch exactly once. The SDK classifies failures but does not retry, cache, refresh OAuth credentials, coordinate limits, or derive health.
 
 `EsiTransportError` distinguishes timeout and network failures during request or response phases. `EsiNotModifiedError` represents a `304` response with immutable metadata. `classifyEsiFailure(error)` returns a policy-neutral classification without implying that an operation is safe to retry.

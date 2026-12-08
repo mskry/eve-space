@@ -193,11 +193,14 @@ describe('character module dependency declarations', () => {
   it.each([
     ['profile', '../alliances/public-data.js'],
     ['profile', '../corporations/public-data.js'],
+    ['profile', '../universe/static-character-labels.js'],
     ['asset-enrichment', '../universe/static-locations.js'],
     ['clones', '../universe/implant-attributes.js'],
     ['finance-location-names', '../universe/names.js'],
     ['history', '../universe/names.js'],
-    ['overview', '../universe/locations.js'],
+    ['overview', '../universe/sde-revision-store.js'],
+    ['overview', '../universe/static-character-labels.js'],
+    ['overview', '../universe/static-location-labels.js'],
   ])('allows reviewed cross-subsystem read from %s to %s', (module, specifier) => {
     expect(
       characterBoundaryViolations(characterSources({ [module]: `import '${specifier}'` })),

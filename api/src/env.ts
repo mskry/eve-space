@@ -47,7 +47,7 @@ const schema = z.object({
     .string()
     .min(1)
     .default('EveSpace/0.1 (+https://github.com/mskry/eve-space) @evespace/esi-client/3.1.0'),
-  ESI_COMPATIBILITY_DATE: z.iso.date().default('2026-08-23'),
+  ESI_COMPATIBILITY_DATE: z.iso.date().default('2026-11-19'),
   TOKEN_ENCRYPTION_KEY: optionalEncryptionKey,
   EVE_SSO_TIMEOUT_MS: positiveInteger.default(15_000),
   TOKEN_REFRESH_LOCK_TIMEOUT_MS: positiveInteger.default(45_000),

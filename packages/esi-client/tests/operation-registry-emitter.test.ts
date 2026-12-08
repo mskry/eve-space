@@ -14,7 +14,7 @@ import {
   type SerializableOperationManifest,
 } from '../src/operations.js';
 
-const operationCount = 233;
+const operationCount = 208;
 const reviewedReadLikePostIds = new Set([
   'PostCharactersAffiliation',
   'PostCharactersCharacterIdAssetsLocations',
@@ -47,13 +47,15 @@ describe('generated operation registry and manifest', () => {
     );
 
     expect(second).toStrictEqual(first);
-    expect(first.registrySource).toContain('// Compatibility date: 2026-08-18.');
+    expect(first.registrySource).toContain(
+      `// Compatibility date: ${provenance.compatibilityDate}.`,
+    );
     expect(first.manifestSource).toContain(`// Specification SHA-256: ${provenance.sha256}.`);
     expect(first.indexSource).toContain("export * from './manifest.js';");
     expect(first.indexSource).toContain("export * from './registry.js';");
   });
 
-  it('covers exactly all 233 normalized operations with matching executable descriptors', async () => {
+  it('covers exactly all 208 normalized operations with matching executable descriptors', async () => {
     const model = await readNormalizedModel();
     const expectedIds = model.operations.map(({ operationId }) => operationId);
     const registryIds = Object.keys(operationRegistry);
@@ -178,8 +180,8 @@ describe('generated operation registry and manifest', () => {
       parameters.some(({ name }) => name === 'before' || name === 'after'),
     );
 
-    expect(offsetOperations).toHaveLength(40);
-    expect(unpaginatedOperations).toHaveLength(193);
+    expect(offsetOperations).toHaveLength(38);
+    expect(unpaginatedOperations).toHaveLength(170);
     expect(cursorParameterOperations).toHaveLength(12);
     for (const operation of offsetOperations) {
       expect(operation.pagination).toStrictEqual({
@@ -227,7 +229,7 @@ describe('generated operation registry and manifest', () => {
     ).toHaveLength(171);
     expect(
       operationManifest.operations.filter(({ rateLimit }) => rateLimit.kind === 'legacy-only'),
-    ).toHaveLength(62);
+    ).toHaveLength(37);
     expect(
       operationManifest.operations.filter(
         ({ requestArrayLimits }) => requestArrayLimits.length > 0,

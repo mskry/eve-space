@@ -252,7 +252,7 @@ describe('credential-bound resource operations', () => {
         ...options,
         request: { operationId: 'universe-station', inputs: { path: { station_id: 1 } } },
       }),
-    ).rejects.toThrow('is not registered for platform execution')
+    ).rejects.toThrow('Unregistered ESI operation: universe-station')
     expect(executeEsiOperation).not.toHaveBeenCalled()
     const controller = new AbortController()
     await expect(

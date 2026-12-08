@@ -4,6 +4,7 @@ import { TestClock } from 'effect/testing'
 import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainers'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { z } from 'zod'
+import { env } from '../../../src/env.js'
 import { createDeferred } from '../../support/deferred.js'
 import {
   acquireEsiRequestLease,
@@ -1615,7 +1616,7 @@ function representationIdentity(
   representationName: string,
 ) {
   return createEsiRepresentationIdentity({
-    compatibilityDate: '2026-08-23',
+    compatibilityDate: env.ESI_COMPATIBILITY_DATE,
     inputs,
     operation,
     representationName,

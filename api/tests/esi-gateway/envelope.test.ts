@@ -342,7 +342,10 @@ describe('ESI cache envelopes', () => {
   })
 
   test('uses the exact next reviewed daily UTC boundary', () => {
-    const dailyPolicy = getEsiOperationContract('universe-solar-system')
+    const dailyPolicy = {
+      ...getEsiOperationContract('status'),
+      freshness: { hour: 11, kind: 'daily-utc', minute: 5 },
+    } as const
     const beforeBoundary = Date.parse('2026-08-20T11:04:59.000Z')
     const atBoundary = Date.parse('2026-08-20T11:05:00.000Z')
 

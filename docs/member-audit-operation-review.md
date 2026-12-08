@@ -1,5 +1,7 @@
 # Member Audit Current-Observation Operation Review
 
+The [November compatibility review](esi-compatibility-2026-11-19.md) supersedes the earlier date in this record. The current character overview now obtains its type, solar-system, and NPC station enrichment from the committed SDE projection.
+
 Reviewed on 2026-09-27 against the [EVE API Explorer](https://developers.eveonline.com/api-explorer)'s [official OpenAPI feed](https://esi.evetech.net/meta/openapi.json), requested with `X-Compatibility-Date: 2026-08-18`. The response resolved to `2026-08-18`, the newest date returned by `/meta/compatibility-dates` at review time. The application requests `2026-08-23`, which also resolves to `2026-08-18`; the checked-in SDK 3.1.0 snapshot and gateway review use that resolved date. Neither operation requires a corporation role. Runtime response expiry takes precedence over any catalog fallback.
 
 | Resource         | Exact operation and path                                                      | Required scope                   | Live cache declaration                                                     | Live rate group                          | Existing bindings                                                                                                                                                                                                                                                                   |

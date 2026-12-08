@@ -295,6 +295,6 @@ EVE_SPACE_CONFIRM_QUEUE_DISCARD=1 \
 
 Do not run it without a real previous image. It intentionally refuses to infer or fabricate one.
 
-## Current SDK Caveat
+## Static Universe data
 
-Live ESI currently returns nullable `ship_type_id` values from `GetUniverseBloodlines`, while `@evespace/esi-client@3.1.0` expects numbers. Response validation is disabled only for that static operation; other ESI responses remain validated.
+The API and worker default to ESI `2026-11-19`. Character views combine authorized live ESI observations with labels and static facts from the committed PostgreSQL SDE projection. See the [compatibility review and rollout](esi-compatibility-2026-11-19.md).

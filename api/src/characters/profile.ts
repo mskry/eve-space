@@ -6,6 +6,7 @@ import { getAlliancePublicResult } from '../alliances/public-data.js'
 import { getCorporationPublicResult } from '../corporations/public-data.js'
 import { combineEsiResultMetadata, createPublicEsiRead } from '../esi-gateway/feature-execution.js'
 import { parseEveFormattedText } from '../text/eve-formatted-text.js'
+import { loadCharacterProfileLabels } from '../universe/static-character-labels.js'
 
 // Only the four empire races are playable. These are faction IDs, which the EVE image server
 // serves as empire emblems under its corporations category.
@@ -31,16 +32,6 @@ interface PublicCharacterResult {
   allianceId: number | null
 }
 
-interface PublicRaceResult {
-  raceId: number
-  name: string
-}
-
-interface PublicBloodlineResult {
-  bloodlineId: number
-  name: string
-}
-
 const publicCharacterCacheSchema = z.object({
   achievementScore: z.number(),
   allianceId: z.number().nullable(),
@@ -55,8 +46,6 @@ const publicCharacterCacheSchema = z.object({
   raceId: z.number(),
   securityStatus: z.number(),
 })
-const publicRacesCacheSchema = z.array(z.object({ name: z.string(), raceId: z.number() }))
-const publicBloodlinesCacheSchema = z.array(z.object({ bloodlineId: z.number(), name: z.string() }))
 
 const publicCharacterRead = createPublicEsiRead({
   cacheSchema: publicCharacterCacheSchema,
@@ -69,29 +58,6 @@ const publicCharacterRead = createPublicEsiRead({
   operation: 'public-character',
 })
 
-const universeRacesRead = createPublicEsiRead({
-  cacheSchema: publicRacesCacheSchema,
-  descriptor: operationRegistry.GetUniverseRaces.transport,
-  encodeRequest: () => ({}),
-  map: (response): PublicRaceResult[] =>
-    response.data.map((race) => ({ raceId: race.race_id, name: race.name })),
-  name: 'universe-races-core',
-  operation: 'universe-races',
-})
-
-const universeBloodlinesRead = createPublicEsiRead({
-  cacheSchema: publicBloodlinesCacheSchema,
-  descriptor: operationRegistry.GetUniverseBloodlines.transport,
-  encodeRequest: () => ({}),
-  map: (response): PublicBloodlineResult[] =>
-    response.data.map((bloodline) => ({
-      bloodlineId: bloodline.bloodline_id,
-      name: bloodline.name,
-    })),
-  name: 'universe-bloodlines-core',
-  operation: 'universe-bloodlines',
-})
-
 export async function getCharacterProfile(
   characterId: number,
   signal?: AbortSignal,
@@ -99,22 +65,18 @@ export async function getCharacterProfile(
   const cancellation = signal ? { signal } : {}
   const characterResult = await publicCharacterRead.execute({ characterId, ...cancellation })
   const character = characterResult.data
-  const [corporationResult, races, bloodlines, alliance] = await Promise.all([
+  const [corporationResult, labels, alliance] = await Promise.all([
     getCorporationPublicResult(character.corporationId, signal),
-    universeRacesRead.execute(cancellation),
-    universeBloodlinesRead.execute(cancellation),
+    loadCharacterProfileLabels(character.raceId, character.bloodlineId, signal),
     character.allianceId
       ? getAlliancePublicResult(character.allianceId, signal)
       : Promise.resolve(null),
   ])
 
   const corporation = corporationResult.data
-  const race = races.data.find((entry) => entry.raceId === character.raceId)
   const metadata = combineEsiResultMetadata([
     characterResult,
     corporationResult,
-    races,
-    bloodlines,
     ...(alliance ? [alliance] : []),
   ])
 
@@ -123,11 +85,9 @@ export async function getCharacterProfile(
     name: character.name,
     birthday: character.birthday,
     gender: character.gender,
-    race: race?.name ?? 'Unknown',
+    race: labels.race ?? 'Unknown',
     raceFactionId: raceFactionIds.get(character.raceId) ?? null,
-    bloodline:
-      bloodlines.data.find((bloodline) => bloodline.bloodlineId === character.bloodlineId)?.name ??
-      'Unknown',
+    bloodline: labels.bloodline ?? 'Unknown',
     securityStatus: character.securityStatus,
     achievementScore: character.achievementScore,
     corporationTitle: character.corporationTitle,

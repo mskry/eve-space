@@ -3,9 +3,9 @@ import { defineMetadataReview, defineOperationMetadata } from './catalog-validat
 
 export const esiMetadataReview = defineMetadataReview({
   explorerUrl: 'https://developers.eveonline.com/api-explorer',
-  requestedCompatibilityDate: '2026-08-23',
-  resolvedCompatibilityDate: '2026-08-18',
-  reviewedAt: '2026-09-27',
+  requestedCompatibilityDate: '2026-11-19',
+  resolvedCompatibilityDate: '2026-11-19',
+  reviewedAt: '2026-12-01',
 })
 
 export const esiOperationMetadata = defineOperationMetadata({
@@ -189,16 +189,6 @@ export const esiOperationMetadata = defineOperationMetadata({
     esiOperationId: 'GetStatus',
     minimumCompatibilityDate: '2020-01-01',
   },
-  'universe-bloodlines': {
-    cache: { hour: 11, kind: 'daily-utc', minute: 5 },
-    esiOperationId: 'GetUniverseBloodlines',
-    minimumCompatibilityDate: '2020-01-01',
-  },
-  'universe-races': {
-    cache: { hour: 11, kind: 'daily-utc', minute: 5 },
-    esiOperationId: 'GetUniverseRaces',
-    minimumCompatibilityDate: '2020-01-01',
-  },
   'universe-resolve-ids': {
     cache: { kind: 'runtime-only' },
     esiOperationId: 'PostUniverseIds',
@@ -207,21 +197,6 @@ export const esiOperationMetadata = defineOperationMetadata({
   'universe-resolve-names': {
     cache: { kind: 'runtime-only' },
     esiOperationId: 'PostUniverseNames',
-    minimumCompatibilityDate: '2020-01-01',
-  },
-  'universe-solar-system': {
-    cache: { hour: 11, kind: 'daily-utc', minute: 5 },
-    esiOperationId: 'GetUniverseSystemsSystemId',
-    minimumCompatibilityDate: '2020-01-01',
-  },
-  'universe-station': {
-    cache: { hour: 11, kind: 'daily-utc', minute: 5 },
-    esiOperationId: 'GetUniverseStationsStationId',
-    minimumCompatibilityDate: '2020-01-01',
-  },
-  'universe-type': {
-    cache: { hour: 11, kind: 'daily-utc', minute: 5 },
-    esiOperationId: 'GetUniverseTypesTypeId',
     minimumCompatibilityDate: '2020-01-01',
   },
   'wallet-balance': {

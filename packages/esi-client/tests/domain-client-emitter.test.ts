@@ -196,7 +196,7 @@ describe('generated domain clients', () => {
     });
     expect(client.configuration).toMatchObject({
       baseUrl: 'https://esi.example.test',
-      compatibilityDate: '2026-08-18',
+      compatibilityDate: PINNED_ESI_COMPATIBILITY_DATE,
     });
     expect(Object.isFrozen(client)).toBe(true);
     expect(Object.isFrozen(client.configuration)).toBe(true);

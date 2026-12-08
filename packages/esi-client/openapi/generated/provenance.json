@@ -4,17 +4,17 @@
     "contracts-public-items-204-content",
     "corporation-project-configuration-required-variant"
   ],
-  "compatibilityDate": "2026-08-18",
+  "compatibilityDate": "2026-11-19",
   "facadeCatalog": {
     "path": "openapi/config/naming-overrides.json",
-    "sha256": "9a11ed7f34891dba7a3a77419cb26729c92837a001a6d6102b55a252381d73fd"
+    "sha256": "1b3b4f01352ccbb81100acace982a47f04ae5d12c36e88c37e0a8b6d81478473"
   },
   "facadeReviewReport": {
     "path": "docs/generated/facade-naming-review.md",
-    "sha256": "360b8bfdfcdeeecf126f809f1bafb0b408e972e192920851d1d49810b443c69c"
+    "sha256": "de4d2986b75301b197eb892580550354983b672515186fd7169b1acebd110cac"
   },
-  "operationProtocolFactsSha256": "d1b54a1a2185704bad8aa12a83aa950538e829ee71081a5e43250c9cf4f33e97",
-  "sha256": "c0ec3fb704cef45941b5521683e91b767258d7d7ea05ae7305cacef77b3ccb6c",
-  "sourceSha256": "9e79eecc06de7d70c4190cc21dc45f96f70426cda2fd561e4a30dc24fd1f8573",
+  "operationProtocolFactsSha256": "95f5b59135a8062a8e7c72b8d02636b3727e9b53cf0ef0e536d6a76125902bdc",
+  "sha256": "56ccefb6f2974cf8e152906ff314c4bdae9ed2c2a2f7897fefd1e9c28c15547d",
+  "sourceSha256": "9fde36c0ece3f8fb34f7cf96366ad46581b91133a95dd689eb9300f433ee2f6b",
   "specificationUrl": "https://esi.evetech.net/meta/openapi.json"
 }

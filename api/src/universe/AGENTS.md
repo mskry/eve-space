@@ -13,6 +13,11 @@ The static-location cache has one-way dependencies from orchestration to databas
 
 Do not import orchestration into the state or database adapter. Keep ESI resolution caches, private resource state, and routing state outside this cache.
 
+Bounded static-label reads share the committed SDE revision lookup and database deadlines. The
+Universe location-label read owns NPC station name derivation for both character overview and the
+installed-module product. Character race, bloodline, and observed ship type labels also use bounded
+SDE reads. Scope checks and ESI freshness for live character observations stay with their callers.
+
 ## Universe Routing
 
 - `route-types.ts` is the consumer-independent representation and depends only on the shared SDE revision.

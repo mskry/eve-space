@@ -104,6 +104,7 @@ export const coreEsiOperationCatalog = {
     retry,
   }),
   location: defineContract('location', {
+    representationVersion: 'v2',
     identity: { kind: 'ordered', fields: ['characterId'] },
     cache: sharedPrivateCache(),
     retry,
@@ -190,6 +191,7 @@ export const coreEsiOperationCatalog = {
     retry,
   }),
   'public-character': defineContract('public-character', {
+    representationVersion: 'v2',
     identity: { kind: 'ordered', fields: ['characterId'] },
     cache: sharedPublicCache(),
     retry,
@@ -201,6 +203,7 @@ export const coreEsiOperationCatalog = {
     retry,
   }),
   ship: defineContract('ship', {
+    representationVersion: 'v2',
     identity: { kind: 'ordered', fields: ['characterId'] },
     cache: sharedPrivateCache(),
     retry,
@@ -221,20 +224,6 @@ export const coreEsiOperationCatalog = {
     cache: sharedPublicCache(),
     retry,
   }),
-  'universe-bloodlines': defineContract('universe-bloodlines', {
-    identity: { kind: 'ordered', fields: [] },
-    cache: sharedPublicCache(),
-    retry,
-    responseValidation: {
-      kind: 'disabled',
-      reason: 'Live ship_type_id values may be null despite the SDK 3.1.0 schema.',
-    },
-  }),
-  'universe-races': defineContract('universe-races', {
-    identity: { kind: 'ordered', fields: [] },
-    cache: sharedPublicCache(),
-    retry,
-  }),
   'universe-resolve-ids': defineContract('universe-resolve-ids', {
     identity: { kind: 'set', field: 'names' },
     freshness: { kind: 'relative', seconds: 3600 },
@@ -249,28 +238,13 @@ export const coreEsiOperationCatalog = {
     cache: sharedPublicCache(),
     retry,
   }),
-  'universe-solar-system': defineContract('universe-solar-system', {
-    identity: { kind: 'ordered', fields: ['systemId'] },
-    cache: sharedPublicCache(),
-    retry,
-  }),
-  'universe-station': defineContract('universe-station', {
-    identity: { kind: 'ordered', fields: ['stationId'] },
-    cache: sharedPublicCache(),
-    retry,
-  }),
-  'universe-type': defineContract('universe-type', {
-    identity: { kind: 'ordered', fields: ['typeId'] },
-    cache: sharedPublicCache(),
-    retry,
-  }),
   'wallet-balance': defineContract('wallet-balance', {
     identity: { kind: 'ordered', fields: ['characterId'] },
     cache: sharedPrivateCache(),
     retry,
   }),
   'wallet-journal': defineContract('wallet-journal', {
-    representationVersion: 'v2',
+    representationVersion: 'v3',
     identity: { kind: 'ordered', fields: ['characterId', 'page'] },
     cache: sharedPrivateCache(),
     retry,

@@ -95,10 +95,10 @@ try {
     readonly operationRegistry?: Readonly<Record<string, unknown>>;
   } = await import(pathToFileURL(join(packageRoot, operationsTarget)).href);
   if (
-    operations.operationManifest?.operations?.length !== 233 ||
-    Object.keys(operations.operationRegistry ?? {}).length !== 233
+    operations.operationManifest?.operations?.length !== 208 ||
+    Object.keys(operations.operationRegistry ?? {}).length !== 208
   ) {
-    throw new Error('Packed ./operations export does not expose all 233 runtime metadata entries');
+    throw new Error('Packed ./operations export does not expose all 208 runtime metadata entries');
   }
   const measurements = measurePackedPackage({ ...pack, files: analyzedFiles }, packageJson);
   const isolation = validateDomainEntryIsolation(measurements, expectedDomainEntryCount);

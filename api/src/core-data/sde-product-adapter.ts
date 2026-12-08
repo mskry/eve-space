@@ -1,12 +1,6 @@
 import type { SdeProjectionRevision } from '@eve-space/core-data-contract'
 import type postgres from 'postgres'
-import { executeUniverseQuery } from '../universe/database-read.js'
-
-interface RevisionRow extends postgres.Row {
-  build_number: string
-  ingest_version: number
-  ingested_at: string
-}
+import { selectSdeRevisionRow } from '../universe/sde-revision-store.js'
 
 export class CoreDataProductUnavailableError extends Error {
   constructor(message = 'Core data product is unavailable') {
@@ -19,18 +13,7 @@ export async function selectCoreDataRevision(
   transaction: postgres.TransactionSql,
   signal: AbortSignal,
 ): Promise<SdeProjectionRevision> {
-  const [row] = await executeUniverseQuery(
-    transaction<RevisionRow[]>`
-      select
-        builds.build_number::text as build_number,
-        builds.ingest_version,
-        builds.ingested_at::text as ingested_at
-      from sde_projection_state as state
-      inner join sde_builds as builds on builds.build_number = state.active_build_number
-      where state.singleton = true
-    `,
-    signal,
-  )
+  const row = await selectSdeRevisionRow(transaction, signal)
   if (!row) {
     throw new CoreDataProductUnavailableError('Committed SDE revision is missing')
   }

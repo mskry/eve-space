@@ -6,13 +6,13 @@ import {
 } from '@eve-space/core-eve-projections/current-observation'
 import { z } from 'zod'
 import {
-  combineEsiReadResultMetadata,
   createCharacterEsiRead,
-  createPublicEsiRead,
   toEsiReadResultMetadata,
   type EsiReadResultMetadata,
 } from '../esi-gateway/feature-execution.js'
-import { getUniverseSolarSystem, getUniverseStation } from '../universe/locations.js'
+import { SdeProjectionUnavailableError } from '../universe/sde-revision-store.js'
+import { loadObservedShipType } from '../universe/static-character-labels.js'
+import { loadStaticLocationLabels } from '../universe/static-location-labels.js'
 
 const characterLocationCacheSchema = z.object({
   solarSystemId: z.number(),
@@ -32,7 +32,6 @@ const characterLocationRead = createCharacterEsiRead({
 })
 
 const characterShipCacheSchema = z.object({ name: z.string(), typeId: z.number() })
-const universeTypeCacheSchema = z.object({ groupId: z.number(), name: z.string() })
 
 const characterShipRead = createCharacterEsiRead({
   cacheSchema: characterShipCacheSchema,
@@ -43,15 +42,6 @@ const characterShipRead = createCharacterEsiRead({
   map: (response) => projectCurrentShipIdentity(response.data),
   name: 'character-ship-core',
   operation: 'ship',
-})
-
-const universeTypeRead = createPublicEsiRead({
-  cacheSchema: universeTypeCacheSchema,
-  descriptor: operationRegistry.GetUniverseTypesTypeId.transport,
-  encodeRequest: (input: { typeId: number }) => ({ path: { type_id: input.typeId } }),
-  map: (response) => ({ name: response.data.name, groupId: response.data.group_id }),
-  name: 'universe-type-core',
-  operation: 'universe-type',
 })
 
 export const locationScope = characterLocationRead.requiredScope
@@ -81,24 +71,33 @@ export async function getCharacterLocation(
   const positionResult = await characterLocationRead.execute({ characterId, subjectLifecycleId })
   const position = positionResult.data
 
-  const [system, station] = await Promise.all([
-    getUniverseSolarSystem(position.solarSystemId),
-    position.stationId ? getUniverseStation(position.stationId) : Promise.resolve(),
-  ])
   const locationType = currentLocationKind(position)
+  const locationIds = [position.solarSystemId]
+  if (locationType === 'station' && position.stationId) {
+    locationIds.push(position.stationId)
+  }
+  const { rows } = await loadStaticLocationLabels(locationIds)
+  const system = rows.find(
+    (row) => row.kind === 'solar_system' && row.locationId === position.solarSystemId,
+  )
+  if (!system) {
+    throw new SdeProjectionUnavailableError('Observed solar system is unavailable')
+  }
+  const station = rows.find(
+    (row) =>
+      row.kind === 'station' &&
+      row.locationId === position.stationId &&
+      row.solarSystemId === position.solarSystemId,
+  )
 
   return {
     locationType,
     solarSystemId: position.solarSystemId,
-    solarSystemName: system.data.name,
-    solarSystemSecurityStatus: system.data.security_status,
-    ...(position.stationId && { stationId: position.stationId, stationName: station?.data.name }),
+    solarSystemName: system.solarSystemName,
+    solarSystemSecurityStatus: system.solarSystemSecurityStatus,
+    ...(position.stationId && { stationId: position.stationId, stationName: station?.name }),
     ...(position.structureId && { structureId: position.structureId }),
-    ...combineEsiReadResultMetadata([
-      toEsiReadResultMetadata(positionResult),
-      toEsiReadResultMetadata(system),
-      ...(station ? [toEsiReadResultMetadata(station)] : []),
-    ]),
+    ...toEsiReadResultMetadata(positionResult),
   }
 }
 
@@ -108,16 +107,13 @@ export async function getCharacterShip(
 ): Promise<CharacterShip> {
   const shipResult = await characterShipRead.execute({ characterId, subjectLifecycleId })
   const ship = shipResult.data
-  const typeResult = await universeTypeRead.execute({ typeId: ship.typeId })
+  const type = await loadObservedShipType(ship.typeId)
 
   return {
-    groupId: typeResult.data.groupId,
+    groupId: type.groupId,
     name: ship.name,
     typeId: ship.typeId,
-    typeName: typeResult.data.name,
-    ...combineEsiReadResultMetadata([
-      toEsiReadResultMetadata(shipResult),
-      toEsiReadResultMetadata(typeResult),
-    ]),
+    typeName: type.name,
+    ...toEsiReadResultMetadata(shipResult),
   }
 }
