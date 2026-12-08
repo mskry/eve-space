@@ -25,7 +25,7 @@ interface ExecutableCoreDataProduct<ProductId extends CoreDataProductId = CoreDa
   id: ProductId
   method: (typeof CORE_DATA_PRODUCT_CONTRACTS)[ProductId]['method']
   adapter: CoreDataProductAdapter<ProductId>
-  sourceAuthority: 'official-sde' | 'esi-gateway'
+  sourceAuthority: 'official-sde' | 'composed'
   audience: 'installed-module'
   sensitivity: 'public'
   dtoVersion: number
@@ -71,7 +71,7 @@ export const coreDataProductCatalog = [
     requestBound: 1,
     revisionStrategy: 'gateway-observation',
     sensitivity: 'public',
-    sourceAuthority: 'esi-gateway',
+    sourceAuthority: 'composed',
   },
   {
     adapter: loadMarketCatalogueProduct,
@@ -200,7 +200,7 @@ export function getCoreDataProductDefinition<ProductId extends CoreDataProductId
 
 const validateSourcePolicy = (candidate: UnvalidatedCoreDataProduct, id: CoreDataProductId) => {
   const routeProfile = id === 'public-character-profile'
-  if (candidate.sourceAuthority !== (routeProfile ? 'esi-gateway' : 'official-sde')) {
+  if (candidate.sourceAuthority !== (routeProfile ? 'composed' : 'official-sde')) {
     throw new Error(`Invalid core-data source authority for product: ${id}`)
   }
   if (

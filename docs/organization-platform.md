@@ -181,6 +181,8 @@ reset, or reused.
 
 ## ESI Operation Review
 
+The [November compatibility review](esi-compatibility-2026-11-19.md) rechecked the operations below against the `2026-11-19` contract. The retained operation paths, request and response schemas, scopes, role predicates, cache declarations, and rate groups agree with the previously reviewed contract.
+
 Re-reviewed against the EVE API Explorer and its official OpenAPI document on 2026-09-07 using requested and resolved
 `X-Compatibility-Date: 2026-08-18`, `X-Tenant: tranquility`, and `@evespace/esi-client` 3.0.1. Every
 listed operation supports `ETag`/`If-None-Match` and `Last-Modified`/`If-Modified-Since`. Runtime

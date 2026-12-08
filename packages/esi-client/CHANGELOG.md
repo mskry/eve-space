@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+
+- Advance the default ESI compatibility date to `2026-11-19`.
+
+### Removed
+
+- Remove 25 static Universe operations from typed clients, generic dispatch, schemas, and operation discovery. Use the official EVE Static Data Export for static data. Name and ID resolution, structures, system jumps, and system kills remain available.
+
 ## 3.1.0 - 2026-09-10
 
 ### Added

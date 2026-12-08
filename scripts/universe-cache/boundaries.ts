@@ -2,11 +2,17 @@ import { basename, extname } from 'node:path'
 import { typescriptModuleSpecifiers } from '../typescript-module-specifiers.js'
 
 const modulesByTier = {
-  adapter: ['static-location-store', 'topology-store'],
+  adapter: [
+    'static-character-labels',
+    'static-location-labels',
+    'static-location-store',
+    'topology-store',
+  ],
   database: ['database-read'],
   orchestration: ['static-locations', 'topology'],
   representation: ['static-location-types', 'route-types'],
   revision: ['sde-revision'],
+  revisionStore: ['sde-revision-store'],
   service: ['route-calculator'],
   state: ['static-location-cache-state', 'topology-state'],
 } as const
@@ -20,11 +26,12 @@ const tierByModule = new Map<string, UniverseCacheTier>(
 )
 
 const allowedImportTiers: Record<UniverseCacheTier, readonly UniverseCacheTier[]> = {
-  adapter: ['database', 'representation'],
+  adapter: ['database', 'representation', 'revisionStore'],
   database: [],
   orchestration: ['revision', 'representation', 'state', 'adapter'],
   representation: ['revision'],
   revision: [],
+  revisionStore: ['database'],
   service: ['representation', 'orchestration'],
   state: ['representation'],
 }

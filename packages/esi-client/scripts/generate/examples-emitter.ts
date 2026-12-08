@@ -89,15 +89,15 @@ function requiredAccessToken(): string {
   {
     description: 'Request one page explicitly and inspect metadata before choosing another page.',
     fileName: 'paginated.ts',
-    operationId: 'GetUniverseGroups',
+    operationId: 'GetMarketsRegionIdOrders',
     source: `import { EsiClient } from '@evespace/esi-client';
 
 const client = new EsiClient();
 
-export async function getUniverseGroupPage(page = 1) {
-  const response = await client.universe.withMetadata().listItemGroups({ page });
+export async function getMarketOrderPage(page = 1) {
+  const response = await client.market.withMetadata().listRegionOrders(10000002, { orderType: 'all', page });
   return {
-    groupIds: response.data,
+    orders: response.data,
     page,
     pages: response.meta.pagination?.pages,
   };
@@ -213,7 +213,7 @@ export function parseStatus(value: unknown): GetStatusResponse {
   {
     description: 'Handle structured validation failures for untrusted generic arguments.',
     fileName: 'validation-error.ts',
-    operationId: 'GetUniverseTypesTypeId',
+    operationId: 'GetCharactersDetail',
     source: `import { EsiClient, EsiRequestValidationError } from '@evespace/esi-client';
 import type { CallOperationArguments } from '@evespace/esi-client/operations';
 
@@ -225,8 +225,8 @@ export async function validateUntrustedOperationArguments(serializedArguments: s
   try {
     // Generic execution validates this externally supplied value before network activity.
     return await client.callOperation(
-      'GetUniverseTypesTypeId',
-      untrusted as CallOperationArguments<'GetUniverseTypesTypeId'>,
+      'GetCharactersDetail',
+      untrusted as CallOperationArguments<'GetCharactersDetail'>,
     );
   } catch (error: unknown) {
     if (error instanceof EsiRequestValidationError) return error.toJSON();

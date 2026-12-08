@@ -56,6 +56,8 @@ const allowedPackages: Record<CoreDataTier, ReadonlySet<string>> = {
 const allowedAdapterSources = new Set(['api/src/db/client', 'api/src/universe/database-read'])
 const allowedCanonicalSourceByAdapter = new Map([
   ['public-character-profile-adapter', 'api/src/characters/profile'],
+  ['sde-product-adapter', 'api/src/universe/sde-revision-store'],
+  ['static-location-labels-adapter', 'api/src/universe/static-location-labels'],
 ])
 
 const allowedConsumers = new Map<string, ReadonlySet<string>>([

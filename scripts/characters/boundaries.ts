@@ -210,13 +210,19 @@ const allowedCrossSubsystemImportsByModule = new Map(
       'api/src/middleware/owned-character',
     ],
     market: ['api/src/esi-gateway/feature-execution'],
-    overview: ['api/src/esi-gateway/feature-execution', 'api/src/universe/locations'],
+    overview: [
+      'api/src/esi-gateway/feature-execution',
+      'api/src/universe/sde-revision-store',
+      'api/src/universe/static-character-labels',
+      'api/src/universe/static-location-labels',
+    ],
     profile: [
       '@eve-space/core-data-contract',
       'api/src/alliances/public-data',
       'api/src/corporations/public-data',
       'api/src/esi-gateway/feature-execution',
       'api/src/text/eve-formatted-text',
+      'api/src/universe/static-character-labels',
     ],
     'progression-routes': [
       'api/src/http/private-response',

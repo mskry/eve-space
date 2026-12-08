@@ -1072,7 +1072,6 @@
     "packages/esi-client/tests/hey-api-schema-semantics.test.ts:anti-slop(no-unsafe-dictionary-type):ad13981c290106ba37a1ac577ecd018a994f7101dbc7920ef8e20861448be558": 1,
     "packages/esi-client/tests/hey-api-schema-semantics.test.ts:anti-slop(no-unsafe-dictionary-type):cca1044290f5b183a2c2af092d16101844e0937df0bcc461ae4dbc727d2f6745": 2,
     "packages/esi-client/tests/live-operation-regressions.test.ts:anti-slop(no-unknown-parameters):15dc07a7015fb5993b286c4899e39adba52d918ff4001bd64ba4aec297abc091": 1,
-    "packages/esi-client/tests/live-operation-regressions.test.ts:anti-slop(no-unknown-parameters):93850f1519ea3eaf3ad9601a6759dad06bece6164206c197e0d5c9820807ce01": 1,
     "packages/esi-client/tests/normalize-openapi.test.ts:anti-slop(no-unsafe-dictionary-type):8cb7c42ba5a9cfad378338bd18a86604f46819fcfb3d0d2b4d1cce55b50dd6d2": 1,
     "packages/esi-client/tests/operation-contract-test-emitter.test.ts:anti-slop(require-safety-comment-for-type-assertion):0f88e601622e57ac203486758215cc42072acff74d11b8ec3ac536bba214af1c": 1,
     "packages/esi-client/tests/operation-description.test.ts:anti-slop(no-unknown-parameters):329114a3273d085e51da8ea754ec5d62a67deeb473fc3541da72c930e01ef4d9": 1,

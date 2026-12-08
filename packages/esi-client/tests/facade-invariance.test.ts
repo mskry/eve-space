@@ -16,7 +16,7 @@ import {
 } from '../scripts/generate/operation-registry.ts';
 import type { GenerationProvenance } from '../scripts/generate/generation-contracts.ts';
 
-const operationCount = 233;
+const operationCount = 208;
 
 describe('facade rename invariance', () => {
   it('changes facade names without changing operation or generic execution contracts', async () => {

@@ -166,9 +166,9 @@ describe('isolated Hey API shadow generation', () => {
 
         expect(networkFetch).not.toHaveBeenCalled();
         expect(result.operationAccounting).toStrictEqual({
-          generated: 233,
+          generated: 208,
           reviewedExcluded: 0,
-          source: 233,
+          source: 208,
         });
         expect(result.sha256).toMatch(/^[a-f0-9]{64}$/u);
       } finally {

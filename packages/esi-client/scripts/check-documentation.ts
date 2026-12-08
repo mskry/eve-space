@@ -27,7 +27,7 @@ export interface DocumentationConsistencyResult {
 }
 
 const defaultRoot = fileURLToPath(new URL('../', import.meta.url));
-const expectedOperationCount = 233;
+const expectedOperationCount = 208;
 const expectedDomainCount = 39;
 
 export async function inspectDocumentationConsistency(

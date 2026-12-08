@@ -118,12 +118,12 @@ describe('ESI operation policies', () => {
     }
   })
 
-  test('keeps GetUniverseBloodlines as the only API response-validation override', () => {
+  test('validates responses for every registered operation', () => {
     const disabled = Object.entries(esiOperationCatalog)
       .filter(([, contract]) => contract.responseValidation.kind === 'disabled')
       .map(([operation, contract]) => [operation, contract.audit.esiOperationId])
 
-    expect(disabled).toStrictEqual([['universe-bloodlines', 'GetUniverseBloodlines']])
+    expect(disabled).toStrictEqual([])
   })
 
   test('requires definitions to own a real matching SDK descriptor and catalog contract', () => {
@@ -147,7 +147,10 @@ describe('ESI operation policies', () => {
       assertExecutableEsiOperationDefinitions(
         { 'module-operation': contract },
         {
-          'module-operation': { ...definition, descriptor: operationRegistry.GetUniverseRaces! },
+          'module-operation': {
+            ...definition,
+            descriptor: operationRegistry.GetUniverseSystemJumps!,
+          },
         },
       ),
     ).toThrow('does not bind the registered SDK descriptor')
@@ -197,8 +200,6 @@ describe('ESI operation policies', () => {
         'public-character',
         'public-corporation',
         'public-alliance',
-        'universe-races',
-        'universe-bloodlines',
         'character-assets-page',
         'character-asset-names',
         'wallet-balance',
@@ -248,7 +249,7 @@ describe('ESI operation policies', () => {
       representationVersion: 'v2',
     })
     expect(getEsiOperationContract('wallet-journal')).toMatchObject({
-      representationVersion: 'v2',
+      representationVersion: 'v3',
     })
     expect(esiOperationMetadata['universe-resolve-names']).toMatchObject({
       cache: { kind: 'runtime-only' },
@@ -282,18 +283,23 @@ describe('ESI operation policies', () => {
     })
   })
 
-  test('fails closed for an unregistered operation name', () => {
-    expect(() => assertRegisteredEsiOperation('new-unmetered-operation')).toThrow(
-      'Unregistered ESI operation',
-    )
+  test.each([
+    'new-unmetered-operation',
+    'universe-bloodlines',
+    'universe-races',
+    'universe-solar-system',
+    'universe-station',
+    'universe-type',
+  ])('fails closed for unregistered operation %s', (operation) => {
+    expect(() => assertRegisteredEsiOperation(operation)).toThrow('Unregistered ESI operation')
   })
 
   test('merges the reviewed core and generated installed-module catalogs', () => {
     expect(esiMetadataReview).toStrictEqual({
       explorerUrl: 'https://developers.eveonline.com/api-explorer',
-      requestedCompatibilityDate: '2026-08-23',
-      resolvedCompatibilityDate: '2026-08-18',
-      reviewedAt: '2026-09-27',
+      requestedCompatibilityDate: '2026-11-19',
+      resolvedCompatibilityDate: '2026-11-19',
+      reviewedAt: '2026-12-01',
     })
     expect(
       Object.keys(coreEsiOperationCatalog).toSorted((left, right) => left.localeCompare(right)),
@@ -457,7 +463,7 @@ describe('ESI operation policies', () => {
     ).toThrow('configured as read but SDK operation PostCharactersCharacterIdCspa is mutation')
   })
 
-  test('records representative public and daily-boundary cache contracts', () => {
+  test('records public character and universe name-resolution cache contracts', () => {
     expect(esiOperationMetadata['public-character']).toStrictEqual({
       cache: { kind: 'relative', seconds: 86_400 },
       esiOperationId: 'GetCharactersDetail',
@@ -469,15 +475,14 @@ describe('ESI operation policies', () => {
       path: '/characters/{character_id}',
       rateLimit: { kind: 'legacy-only' },
     })
-    expect(esiOperationMetadata['universe-solar-system']).toStrictEqual({
-      cache: { hour: 11, kind: 'daily-utc', minute: 5 },
-      esiOperationId: 'GetUniverseSystemsSystemId',
+    expect(esiOperationMetadata['universe-resolve-names']).toStrictEqual({
+      cache: { kind: 'runtime-only' },
+      esiOperationId: 'PostUniverseNames',
       minimumCompatibilityDate: '2020-01-01',
     })
-    expect(getGeneratedEsiOperationFacts('universe-solar-system')).toMatchObject({
-      method: 'GET',
-      path: '/universe/systems/{system_id}',
-      rateLimit: { kind: 'legacy-only' },
+    expect(getGeneratedEsiOperationFacts('universe-resolve-names')).toMatchObject({
+      method: 'POST',
+      path: '/universe/names',
     })
   })
 
@@ -860,7 +865,7 @@ describe('reviewed private ESI operation policy', () => {
         supportsConditionalRequests: true,
       })
       expect(contract).toMatchObject({
-        audit: { reviewedDate: '2026-08-18' },
+        audit: { reviewedDate: esiMetadataReview.resolvedCompatibilityDate },
         authorization: { kind: 'oauth', scope },
         rateGroup: {
           group: 'char-social',

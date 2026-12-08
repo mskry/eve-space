@@ -133,25 +133,25 @@ describe('ESI representation identity', () => {
   })
 
   test('separates operations, compatibility dates, and representation versions', () => {
-    const races = identity('universe-races', {})
-    const bloodlines = identity('universe-bloodlines', {})
+    const status = identity('status', {})
+    const character = identity('public-character', { characterId: 7 })
     const compatibilityChange = createEsiRepresentationIdentity({
-      compatibilityDate: '2026-08-24',
+      compatibilityDate: '2026-11-19',
       inputs: {},
-      operation: 'universe-races',
+      operation: 'status',
       representationVersion,
     })
     const representationChange = createEsiRepresentationIdentity({
       compatibilityDate,
       inputs: {},
-      operation: 'universe-races',
-      representationVersion: 'character-profile-v2',
+      operation: 'status',
+      representationVersion: 'status-v2',
     })
 
     expect(
       new Set([
-        races.digest,
-        bloodlines.digest,
+        status.digest,
+        character.digest,
         compatibilityChange.digest,
         representationChange.digest,
       ]),

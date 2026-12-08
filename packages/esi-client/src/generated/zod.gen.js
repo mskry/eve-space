@@ -1349,6 +1349,7 @@ const zCharactersCharacterIdWalletJournalGet = z.array(z.looseObject({
     "bounty_surcharge",
     "brokers_fee",
     "campaign_objective_isk_reward",
+    "campaign_objective_isk_reward_tax",
     "clone_activation",
     "clone_transfer",
     "contraband_fine",
@@ -3571,6 +3572,7 @@ const zCorporationsCorporationIdWalletsDivisionJournalGet = z.array(z.looseObjec
     "bounty_surcharge",
     "brokers_fee",
     "campaign_objective_isk_reward",
+    "campaign_objective_isk_reward_tax",
     "clone_activation",
     "clone_transfer",
     "contraband_fine",
@@ -5395,86 +5397,6 @@ const zParagonHubSkinrCorporations = z.looseObject({
   cursor: zCursor.optional(),
   listings: z.array(zParagonHubSkinrInternalItem)
 });
-const zUniverseAncestriesGet = z.array(z.looseObject({
-  bloodline_id: z.int(),
-  description: z.string(),
-  icon_id: z.int().optional(),
-  id: z.int(),
-  name: z.string(),
-  short_description: z.string().optional()
-}));
-const zUniverseAsteroidBeltsAsteroidBeltIdGet = z.looseObject({
-  name: z.string(),
-  position: z.looseObject({
-    x: z.number(),
-    y: z.number(),
-    z: z.number()
-  }),
-  system_id: z.int()
-});
-const zUniverseBloodlinesGet = z.array(z.looseObject({
-  bloodline_id: z.int(),
-  charisma: z.int(),
-  corporation_id: z.int(),
-  description: z.string(),
-  intelligence: z.int(),
-  memory: z.int(),
-  name: z.string(),
-  perception: z.int(),
-  race_id: z.int(),
-  ship_type_id: z.int(),
-  willpower: z.int()
-}));
-const zUniverseCategoriesCategoryIdGet = z.looseObject({
-  category_id: z.int(),
-  groups: z.array(z.int()),
-  name: z.string(),
-  published: z.boolean()
-});
-const zUniverseCategoriesGet = z.array(z.int());
-const zUniverseConstellationsConstellationIdGet = z.looseObject({
-  constellation_id: z.int(),
-  name: z.string(),
-  position: z.looseObject({
-    x: z.number(),
-    y: z.number(),
-    z: z.number()
-  }),
-  region_id: z.int(),
-  systems: z.array(z.int())
-});
-const zUniverseConstellationsGet = z.array(z.int());
-const zUniverseFactionsGet = z.array(z.looseObject({
-  corporation_id: z.int().optional(),
-  description: z.string(),
-  faction_id: z.int(),
-  is_unique: z.boolean(),
-  militia_corporation_id: z.int().optional(),
-  name: z.string(),
-  size_factor: z.number(),
-  solar_system_id: z.int().optional(),
-  station_count: z.int(),
-  station_system_count: z.int()
-}));
-const zUniverseGraphicsGet = z.array(z.int());
-const zUniverseGraphicsGraphicIdGet = z.looseObject({
-  collision_file: z.string().optional(),
-  graphic_file: z.string().optional(),
-  graphic_id: z.int(),
-  icon_folder: z.string().optional(),
-  sof_dna: z.string().optional(),
-  sof_fation_name: z.string().optional(),
-  sof_hull_name: z.string().optional(),
-  sof_race_name: z.string().optional()
-});
-const zUniverseGroupsGet = z.array(z.int());
-const zUniverseGroupsGroupIdGet = z.looseObject({
-  category_id: z.int(),
-  group_id: z.int(),
-  name: z.string(),
-  published: z.boolean(),
-  types: z.array(z.int())
-});
 const zUniverseIdsPost = z.looseObject({
   agents: z.array(z.looseObject({
     id: z.int().optional(),
@@ -5517,16 +5439,6 @@ const zUniverseIdsPost = z.looseObject({
     name: z.string().optional()
   })).optional()
 });
-const zUniverseMoonsMoonIdGet = z.looseObject({
-  moon_id: z.int(),
-  name: z.string(),
-  position: z.looseObject({
-    x: z.number(),
-    y: z.number(),
-    z: z.number()
-  }),
-  system_id: z.int()
-});
 const zUniverseNamesPost = z.array(z.looseObject({
   category: z.enum([
     "alliance",
@@ -5542,195 +5454,6 @@ const zUniverseNamesPost = z.array(z.looseObject({
   id: z.int(),
   name: z.string()
 }));
-const zUniversePlanetsPlanetIdGet = z.looseObject({
-  name: z.string(),
-  planet_id: z.int(),
-  position: z.looseObject({
-    x: z.number(),
-    y: z.number(),
-    z: z.number()
-  }),
-  system_id: z.int(),
-  type_id: z.int()
-});
-const zUniverseRacesGet = z.array(z.looseObject({
-  alliance_id: z.int(),
-  description: z.string(),
-  name: z.string(),
-  race_id: z.int()
-}));
-const zUniverseRegionsGet = z.array(z.int());
-const zUniverseRegionsRegionIdGet = z.looseObject({
-  constellations: z.array(z.int()),
-  description: z.string().optional(),
-  name: z.string(),
-  region_id: z.int()
-});
-const zUniverseSchematicsSchematicIdGet = z.looseObject({
-  cycle_time: z.int(),
-  schematic_name: z.string()
-});
-const zUniverseStargatesStargateIdGet = z.looseObject({
-  destination: z.looseObject({
-    stargate_id: z.int(),
-    system_id: z.int()
-  }),
-  name: z.string(),
-  position: z.looseObject({
-    x: z.number(),
-    y: z.number(),
-    z: z.number()
-  }),
-  stargate_id: z.int(),
-  system_id: z.int(),
-  type_id: z.int()
-});
-const zUniverseStarsStarIdGet = z.looseObject({
-  age: z.int(),
-  luminosity: z.number(),
-  name: z.string(),
-  radius: z.int(),
-  solar_system_id: z.int(),
-  spectral_class: z.enum([
-    "K2 V",
-    "K4 V",
-    "G2 V",
-    "G8 V",
-    "M7 V",
-    "K7 V",
-    "M2 V",
-    "K5 V",
-    "M3 V",
-    "G0 V",
-    "G7 V",
-    "G3 V",
-    "F9 V",
-    "G5 V",
-    "F6 V",
-    "K8 V",
-    "K9 V",
-    "K6 V",
-    "G9 V",
-    "G6 V",
-    "G4 VI",
-    "G4 V",
-    "F8 V",
-    "F2 V",
-    "F1 V",
-    "K3 V",
-    "F0 VI",
-    "G1 VI",
-    "G0 VI",
-    "K1 V",
-    "M4 V",
-    "M1 V",
-    "M6 V",
-    "M0 V",
-    "K2 IV",
-    "G2 VI",
-    "K0 V",
-    "K5 IV",
-    "F5 VI",
-    "G6 VI",
-    "F6 VI",
-    "F2 IV",
-    "G3 VI",
-    "M8 V",
-    "F1 VI",
-    "K1 IV",
-    "F7 V",
-    "G5 VI",
-    "M5 V",
-    "G7 VI",
-    "F5 V",
-    "F4 VI",
-    "F8 VI",
-    "K3 IV",
-    "F4 IV",
-    "F0 V",
-    "G7 IV",
-    "G8 VI",
-    "F2 VI",
-    "F4 V",
-    "F7 VI",
-    "F3 V",
-    "G1 V",
-    "G9 VI",
-    "F3 IV",
-    "F9 VI",
-    "M9 V",
-    "K0 IV",
-    "F1 IV",
-    "G4 IV",
-    "F3 VI",
-    "K4 IV",
-    "G5 IV",
-    "G3 IV",
-    "G1 IV",
-    "K7 IV",
-    "G0 IV",
-    "K6 IV",
-    "K9 IV",
-    "G2 IV",
-    "F9 IV",
-    "F0 IV",
-    "K8 IV",
-    "G8 IV",
-    "F6 IV",
-    "F5 IV",
-    "A0",
-    "A0IV",
-    "A0IV2"
-  ]),
-  temperature: z.int(),
-  type_id: z.int()
-});
-const zUniverseStationsStationIdGet = z.looseObject({
-  max_dockable_ship_volume: z.number(),
-  name: z.string(),
-  office_rental_cost: z.number(),
-  owner: z.int().optional(),
-  position: z.looseObject({
-    x: z.number(),
-    y: z.number(),
-    z: z.number()
-  }),
-  race_id: z.int().optional(),
-  reprocessing_efficiency: z.number(),
-  reprocessing_stations_take: z.number(),
-  services: z.array(z.enum([
-    "bounty-missions",
-    "assasination-missions",
-    "courier-missions",
-    "interbus",
-    "reprocessing-plant",
-    "refinery",
-    "market",
-    "black-market",
-    "stock-exchange",
-    "cloning",
-    "surgery",
-    "dna-therapy",
-    "repair-facilities",
-    "factory",
-    "labratory",
-    "gambling",
-    "fitting",
-    "paintshop",
-    "news",
-    "storage",
-    "insurance",
-    "docking",
-    "office-rental",
-    "jump-clone-facility",
-    "loyalty-point-store",
-    "navy-offices",
-    "security-offices"
-  ])),
-  station_id: z.int(),
-  system_id: z.int(),
-  type_id: z.int()
-});
 const zUniverseStructuresGet = z.array(z.int()).refine((items) => new Set(items.map((value) => JSON.stringify(value, (_key, current) => current === null || typeof current !== "object" || Array.isArray(current) ? current : Object.fromEntries(Object.entries(current).sort((left, right) => left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : 0))))).size === items.length, { message: "Array items must be unique" });
 const zUniverseStructuresStructureIdGet = z.looseObject({
   name: z.string(),
@@ -5753,52 +5476,6 @@ const zUniverseSystemKillsGet = z.array(z.looseObject({
   ship_kills: z.int(),
   system_id: z.int()
 }));
-const zUniverseSystemsGet = z.array(z.int());
-const zUniverseSystemsSystemIdGet = z.looseObject({
-  constellation_id: z.int(),
-  name: z.string(),
-  planets: z.array(z.looseObject({
-    asteroid_belts: z.array(z.int()).optional(),
-    moons: z.array(z.int()).optional(),
-    planet_id: z.int()
-  })).optional(),
-  position: z.looseObject({
-    x: z.number(),
-    y: z.number(),
-    z: z.number()
-  }),
-  security_class: z.string().optional(),
-  security_status: z.number(),
-  star_id: z.int().optional(),
-  stargates: z.array(z.int()).optional(),
-  stations: z.array(z.int()).optional(),
-  system_id: z.int()
-});
-const zUniverseTypesGet = z.array(z.int());
-const zUniverseTypesTypeIdGet = z.looseObject({
-  capacity: z.number().optional(),
-  description: z.string(),
-  dogma_attributes: z.array(z.looseObject({
-    attribute_id: z.int(),
-    value: z.number()
-  })).optional(),
-  dogma_effects: z.array(z.looseObject({
-    effect_id: z.int(),
-    is_default: z.boolean()
-  })).optional(),
-  graphic_id: z.int().optional(),
-  group_id: z.int(),
-  icon_id: z.int().optional(),
-  market_group_id: z.int().optional(),
-  mass: z.number().optional(),
-  name: z.string(),
-  packaged_volume: z.number().optional(),
-  portion_size: z.int().optional(),
-  published: z.boolean(),
-  radius: z.number().optional(),
-  type_id: z.int(),
-  volume: z.number().optional()
-});
 const zWarsGet = z.array(z.int());
 const zWarsWarIdGet = z.looseObject({
   aggressor: z.looseObject({
@@ -5839,7 +5516,7 @@ const zAcceptLanguage = z.enum([
   "ko",
   "es"
 ]).default("en");
-const zCompatibilityDate2 = z.enum(["2026-08-18"]);
+const zCompatibilityDate2 = z.enum(["2026-11-19"]);
 const zIfModifiedSince = z.string();
 const zIfNoneMatch = z.string();
 const zTenant = z.string().default("tranquility");
@@ -7976,96 +7653,6 @@ const zPostUiOpenwindowNewmailHeaders = z.looseObject({
   "If-Modified-Since": z.string().optional()
 });
 const zPostUiOpenwindowNewmailResponse = z.undefined();
-const zGetUniverseAncestriesHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseAncestriesResponse = zUniverseAncestriesGet;
-const zGetUniverseAsteroidBeltsAsteroidBeltIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseAsteroidBeltsAsteroidBeltIdPath = z.looseObject({
-  asteroid_belt_id: z.int()
-});
-const zGetUniverseAsteroidBeltsAsteroidBeltIdResponse = zUniverseAsteroidBeltsAsteroidBeltIdGet;
-const zGetUniverseBloodlinesHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseBloodlinesResponse = zUniverseBloodlinesGet;
-const zGetUniverseCategoriesHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseCategoriesResponse = zUniverseCategoriesGet;
-const zGetUniverseCategoriesCategoryIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseCategoriesCategoryIdPath = z.looseObject({
-  category_id: z.int()
-});
-const zGetUniverseCategoriesCategoryIdResponse = zUniverseCategoriesCategoryIdGet;
-const zGetUniverseConstellationsHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseConstellationsResponse = zUniverseConstellationsGet;
-const zGetUniverseConstellationsConstellationIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseConstellationsConstellationIdPath = z.looseObject({
-  constellation_id: z.int()
-});
-const zGetUniverseConstellationsConstellationIdResponse = zUniverseConstellationsConstellationIdGet;
-const zGetUniverseFactionsHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseFactionsResponse = zUniverseFactionsGet;
-const zGetUniverseGraphicsHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseGraphicsResponse = zUniverseGraphicsGet;
-const zGetUniverseGraphicsGraphicIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseGraphicsGraphicIdPath = z.looseObject({
-  graphic_id: z.int()
-});
-const zGetUniverseGraphicsGraphicIdResponse = zUniverseGraphicsGraphicIdGet;
-const zGetUniverseGroupsHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseGroupsQuery = z.looseObject({
-  page: z.int().gte(1).max(2147483647, { error: "Invalid value: Expected int32 to be <= 2147483647" }).optional()
-});
-const zGetUniverseGroupsResponse = zUniverseGroupsGet;
-const zGetUniverseGroupsGroupIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseGroupsGroupIdPath = z.looseObject({
-  group_id: z.int()
-});
-const zGetUniverseGroupsGroupIdResponse = zUniverseGroupsGroupIdGet;
 const zPostUniverseIdsBody = z.array(z.string().min(1).max(100)).min(1).max(500).refine((items) => new Set(items.map((value) => JSON.stringify(value, (_key, current) => current === null || typeof current !== "object" || Array.isArray(current) ? current : Object.fromEntries(Object.entries(current).sort((left, right) => left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : 0))))).size === items.length, { message: "Array items must be unique" });
 const zPostUniverseIdsHeaders = z.looseObject({
   "If-None-Match": z.string().optional(),
@@ -8073,15 +7660,6 @@ const zPostUniverseIdsHeaders = z.looseObject({
   "If-Modified-Since": z.string().optional()
 });
 const zPostUniverseIdsResponse = zUniverseIdsPost;
-const zGetUniverseMoonsMoonIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseMoonsMoonIdPath = z.looseObject({
-  moon_id: z.int()
-});
-const zGetUniverseMoonsMoonIdResponse = zUniverseMoonsMoonIdGet;
 const zPostUniverseNamesBody = z.array(z.int()).min(1).max(1e3).refine((items) => new Set(items.map((value) => JSON.stringify(value, (_key, current) => current === null || typeof current !== "object" || Array.isArray(current) ? current : Object.fromEntries(Object.entries(current).sort((left, right) => left[0] < right[0] ? -1 : left[0] > right[0] ? 1 : 0))))).size === items.length, { message: "Array items must be unique" });
 const zPostUniverseNamesHeaders = z.looseObject({
   "If-None-Match": z.string().optional(),
@@ -8089,72 +7667,6 @@ const zPostUniverseNamesHeaders = z.looseObject({
   "If-Modified-Since": z.string().optional()
 });
 const zPostUniverseNamesResponse = zUniverseNamesPost;
-const zGetUniversePlanetsPlanetIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniversePlanetsPlanetIdPath = z.looseObject({
-  planet_id: z.int()
-});
-const zGetUniversePlanetsPlanetIdResponse = zUniversePlanetsPlanetIdGet;
-const zGetUniverseRacesHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseRacesResponse = zUniverseRacesGet;
-const zGetUniverseRegionsHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseRegionsResponse = zUniverseRegionsGet;
-const zGetUniverseRegionsRegionIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseRegionsRegionIdPath = z.looseObject({
-  region_id: z.int()
-});
-const zGetUniverseRegionsRegionIdResponse = zUniverseRegionsRegionIdGet;
-const zGetUniverseSchematicsSchematicIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseSchematicsSchematicIdPath = z.looseObject({
-  schematic_id: z.int()
-});
-const zGetUniverseSchematicsSchematicIdResponse = zUniverseSchematicsSchematicIdGet;
-const zGetUniverseStargatesStargateIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseStargatesStargateIdPath = z.looseObject({
-  stargate_id: z.int()
-});
-const zGetUniverseStargatesStargateIdResponse = zUniverseStargatesStargateIdGet;
-const zGetUniverseStarsStarIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseStarsStarIdPath = z.looseObject({
-  star_id: z.int()
-});
-const zGetUniverseStarsStarIdResponse = zUniverseStarsStarIdGet;
-const zGetUniverseStationsStationIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseStationsStationIdPath = z.looseObject({
-  station_id: z.int()
-});
-const zGetUniverseStationsStationIdResponse = zUniverseStationsStationIdGet;
 const zGetUniverseStructuresHeaders = z.looseObject({
   "If-None-Match": z.string().optional(),
   "X-Tenant": z.string().optional().default("tranquility"),
@@ -8185,39 +7697,6 @@ const zGetUniverseSystemKillsHeaders = z.looseObject({
   "If-Modified-Since": z.string().optional()
 });
 const zGetUniverseSystemKillsResponse = zUniverseSystemKillsGet;
-const zGetUniverseSystemsHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseSystemsResponse = zUniverseSystemsGet;
-const zGetUniverseSystemsSystemIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseSystemsSystemIdPath = z.looseObject({
-  system_id: z.int()
-});
-const zGetUniverseSystemsSystemIdResponse = zUniverseSystemsSystemIdGet;
-const zGetUniverseTypesHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseTypesQuery = z.looseObject({
-  page: z.int().gte(1).max(2147483647, { error: "Invalid value: Expected int32 to be <= 2147483647" }).optional()
-});
-const zGetUniverseTypesResponse = zUniverseTypesGet;
-const zGetUniverseTypesTypeIdHeaders = z.looseObject({
-  "If-None-Match": z.string().optional(),
-  "X-Tenant": z.string().optional().default("tranquility"),
-  "If-Modified-Since": z.string().optional()
-});
-const zGetUniverseTypesTypeIdPath = z.looseObject({
-  type_id: z.int()
-});
-const zGetUniverseTypesTypeIdResponse = zUniverseTypesTypeIdGet;
 const zGetWarsHeaders = z.looseObject({
   "If-None-Match": z.string().optional(),
   "X-Tenant": z.string().optional().default("tranquility"),
@@ -9059,61 +8538,6 @@ export {
   zGetSovereigntySystemsResponse,
   zGetStatusHeaders,
   zGetStatusResponse,
-  zGetUniverseAncestriesHeaders,
-  zGetUniverseAncestriesResponse,
-  zGetUniverseAsteroidBeltsAsteroidBeltIdHeaders,
-  zGetUniverseAsteroidBeltsAsteroidBeltIdPath,
-  zGetUniverseAsteroidBeltsAsteroidBeltIdResponse,
-  zGetUniverseBloodlinesHeaders,
-  zGetUniverseBloodlinesResponse,
-  zGetUniverseCategoriesCategoryIdHeaders,
-  zGetUniverseCategoriesCategoryIdPath,
-  zGetUniverseCategoriesCategoryIdResponse,
-  zGetUniverseCategoriesHeaders,
-  zGetUniverseCategoriesResponse,
-  zGetUniverseConstellationsConstellationIdHeaders,
-  zGetUniverseConstellationsConstellationIdPath,
-  zGetUniverseConstellationsConstellationIdResponse,
-  zGetUniverseConstellationsHeaders,
-  zGetUniverseConstellationsResponse,
-  zGetUniverseFactionsHeaders,
-  zGetUniverseFactionsResponse,
-  zGetUniverseGraphicsGraphicIdHeaders,
-  zGetUniverseGraphicsGraphicIdPath,
-  zGetUniverseGraphicsGraphicIdResponse,
-  zGetUniverseGraphicsHeaders,
-  zGetUniverseGraphicsResponse,
-  zGetUniverseGroupsGroupIdHeaders,
-  zGetUniverseGroupsGroupIdPath,
-  zGetUniverseGroupsGroupIdResponse,
-  zGetUniverseGroupsHeaders,
-  zGetUniverseGroupsQuery,
-  zGetUniverseGroupsResponse,
-  zGetUniverseMoonsMoonIdHeaders,
-  zGetUniverseMoonsMoonIdPath,
-  zGetUniverseMoonsMoonIdResponse,
-  zGetUniversePlanetsPlanetIdHeaders,
-  zGetUniversePlanetsPlanetIdPath,
-  zGetUniversePlanetsPlanetIdResponse,
-  zGetUniverseRacesHeaders,
-  zGetUniverseRacesResponse,
-  zGetUniverseRegionsHeaders,
-  zGetUniverseRegionsRegionIdHeaders,
-  zGetUniverseRegionsRegionIdPath,
-  zGetUniverseRegionsRegionIdResponse,
-  zGetUniverseRegionsResponse,
-  zGetUniverseSchematicsSchematicIdHeaders,
-  zGetUniverseSchematicsSchematicIdPath,
-  zGetUniverseSchematicsSchematicIdResponse,
-  zGetUniverseStargatesStargateIdHeaders,
-  zGetUniverseStargatesStargateIdPath,
-  zGetUniverseStargatesStargateIdResponse,
-  zGetUniverseStarsStarIdHeaders,
-  zGetUniverseStarsStarIdPath,
-  zGetUniverseStarsStarIdResponse,
-  zGetUniverseStationsStationIdHeaders,
-  zGetUniverseStationsStationIdPath,
-  zGetUniverseStationsStationIdResponse,
   zGetUniverseStructuresHeaders,
   zGetUniverseStructuresQuery,
   zGetUniverseStructuresResponse,
@@ -9124,17 +8548,6 @@ export {
   zGetUniverseSystemJumpsResponse,
   zGetUniverseSystemKillsHeaders,
   zGetUniverseSystemKillsResponse,
-  zGetUniverseSystemsHeaders,
-  zGetUniverseSystemsResponse,
-  zGetUniverseSystemsSystemIdHeaders,
-  zGetUniverseSystemsSystemIdPath,
-  zGetUniverseSystemsSystemIdResponse,
-  zGetUniverseTypesHeaders,
-  zGetUniverseTypesQuery,
-  zGetUniverseTypesResponse,
-  zGetUniverseTypesTypeIdHeaders,
-  zGetUniverseTypesTypeIdPath,
-  zGetUniverseTypesTypeIdResponse,
   zGetWarsHeaders,
   zGetWarsQuery,
   zGetWarsResponse,
@@ -9308,37 +8721,12 @@ export {
   zStatus,
   zTenant,
   zTypeId,
-  zUniverseAncestriesGet,
-  zUniverseAsteroidBeltsAsteroidBeltIdGet,
-  zUniverseBloodlinesGet,
-  zUniverseCategoriesCategoryIdGet,
-  zUniverseCategoriesGet,
-  zUniverseConstellationsConstellationIdGet,
-  zUniverseConstellationsGet,
-  zUniverseFactionsGet,
-  zUniverseGraphicsGet,
-  zUniverseGraphicsGraphicIdGet,
-  zUniverseGroupsGet,
-  zUniverseGroupsGroupIdGet,
   zUniverseIdsPost,
-  zUniverseMoonsMoonIdGet,
   zUniverseNamesPost,
-  zUniversePlanetsPlanetIdGet,
-  zUniverseRacesGet,
-  zUniverseRegionsGet,
-  zUniverseRegionsRegionIdGet,
-  zUniverseSchematicsSchematicIdGet,
-  zUniverseStargatesStargateIdGet,
-  zUniverseStarsStarIdGet,
-  zUniverseStationsStationIdGet,
   zUniverseStructuresGet,
   zUniverseStructuresStructureIdGet,
   zUniverseSystemJumpsGet,
   zUniverseSystemKillsGet,
-  zUniverseSystemsGet,
-  zUniverseSystemsSystemIdGet,
-  zUniverseTypesGet,
-  zUniverseTypesTypeIdGet,
   zUuid,
   zWarsGet,
   zWarsWarIdGet,

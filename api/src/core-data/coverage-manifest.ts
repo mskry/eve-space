@@ -34,19 +34,13 @@ export const coreDataCoverageManifest = [
   entry(
     'characters',
     'public-profile',
-    'core-data',
-    'esi-gateway',
+    'characters',
+    'composed',
     'implemented',
     'module-product',
     'Canonical public character profile for the admitted reviewer landing route.',
     'public-character-profile',
-    [
-      'public-character',
-      'public-corporation',
-      'public-alliance',
-      'universe-races',
-      'universe-bloodlines',
-    ],
+    ['public-character', 'public-corporation', 'public-alliance'],
   ),
   entry(
     'characters',
@@ -235,7 +229,7 @@ export const coreDataCoverageManifest = [
   entry(
     'universe',
     'static-location-labels',
-    'core-data',
+    'universe',
     'official-sde',
     'implemented',
     'module-product',
@@ -273,12 +267,10 @@ export const coreDataCoverageManifest = [
     'universe',
     'type-details',
     'universe',
-    'esi-gateway',
+    'official-sde',
     'implemented',
     'internal',
     'Universe owns intentional type-detail mapping.',
-    undefined,
-    ['universe-type'],
   ),
 ] as const satisfies readonly CoreDataCoverageEntry[]
 

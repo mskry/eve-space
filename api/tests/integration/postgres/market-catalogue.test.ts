@@ -6,6 +6,10 @@ import { loadMarketCatalogueProduct } from '../../../src/core-data/market-catalo
 import { loadMarketStationRegionsProduct } from '../../../src/core-data/market-station-regions-adapter.js'
 import { loadStaticLocationLabelsProduct } from '../../../src/core-data/static-location-labels-adapter.js'
 import { runMigrations } from '../../../src/db/migration-runner.js'
+import {
+  loadCharacterProfileLabels,
+  loadObservedShipType,
+} from '../../../src/universe/static-character-labels.js'
 
 let container: StartedTestContainer
 let connection: postgres.Sql
@@ -33,6 +37,7 @@ beforeEach(async () => {
   await connection`truncate sde_npc_stations, sde_solar_systems`
   await connection`truncate sde_dataset_rows`
   await connection`truncate sde_types, sde_groups, sde_market_groups`
+  await connection`truncate sde_races, sde_bloodlines`
   await connection`delete from sde_builds`
   await connection`
     insert into sde_builds (build_number, release_date, ingest_version, ingested_at)
@@ -59,6 +64,32 @@ beforeEach(async () => {
       (12, 526, 614, 'Unpublished', false),
       (13, 526, null, 'Unassigned', true)
   `
+})
+
+test('reads character labels and unpublished ship types from the active projection', async () => {
+  await connection`insert into sde_races (race_id, name) values (4, 'Amarr')`
+  await connection`insert into sde_bloodlines (bloodline_id, race_id, name) values (5, 4, 'Khanid')`
+
+  await expect(loadCharacterProfileLabels(4, 5, undefined, connection)).resolves.toStrictEqual({
+    race: 'Amarr',
+    bloodline: 'Khanid',
+  })
+  await expect(loadCharacterProfileLabels(8, 5, undefined, connection)).resolves.toStrictEqual({
+    race: null,
+    bloodline: 'Khanid',
+  })
+  await expect(loadObservedShipType(12, connection)).resolves.toStrictEqual({
+    groupId: 526,
+    name: 'Unpublished',
+  })
+  await expect(loadObservedShipType(42, connection)).rejects.toThrow(
+    'Observed ship type is unavailable',
+  )
+
+  await connection`update sde_projection_state set active_build_number = null`
+  await expect(loadCharacterProfileLabels(4, 5, undefined, connection)).rejects.toThrow(
+    'Committed SDE revision is missing',
+  )
 })
 
 describe('market station-region product', () => {
@@ -323,11 +354,13 @@ describe('market catalogue product', () => {
     const loading = loadMarketCatalogueProduct({ kind: 'tree' }, connection).finally(() => {
       settled = true
     })
+    const loadingShip = loadObservedShipType(900, connection)
     await new Promise((resolve) => setTimeout(resolve, 100))
     expect(settled).toBe(false)
     release()
     await ingestion
     const result = await loading
+    await expect(loadingShip).resolves.toStrictEqual({ groupId: 526, name: 'New item' })
     expect(result.revision).toMatchObject({ buildNumber: 3542233, ingestVersion: 6 })
     if (result.kind !== 'tree') throw new Error('Unexpected product result')
     expect(result.groups).toStrictEqual([

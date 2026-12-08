@@ -177,8 +177,8 @@ for (const specifier of ${JSON.stringify(publicCodeSpecifiers)}) await import(sp
 const packageMetadata = (await import('@evespace/esi-client/package.json', { with: { type: 'json' } })).default;
 if (packageMetadata.name !== '@evespace/esi-client') throw new Error('Invalid package metadata export');
 if (packageMetadata.version !== '3.1.0') throw new Error('Invalid package metadata version');
-if (Object.keys(operationRegistry).length !== 233) throw new Error('Incomplete operation registry');
-if (operationManifest.operations.length !== 233) throw new Error('Incomplete operation manifest');
+if (Object.keys(operationRegistry).length !== 208) throw new Error('Incomplete operation registry');
+if (operationManifest.operations.length !== 208) throw new Error('Incomplete operation manifest');
 JSON.stringify(operationManifest);
 const searchResults = searchOperations({
   domain: 'market',

@@ -12,14 +12,14 @@ import {
 const provenance = { compatibilityDate: '2026-08-18', sha256: 'a'.repeat(64) };
 
 describe('facade naming review', () => {
-  it('covers all 233 operations in stable domain and operation-ID order', async () => {
+  it('covers all 208 operations in stable domain and operation-ID order', async () => {
     const { catalog, model } = await loadLiveFixture();
     const review = createNamingReview(model, catalog);
     const entries = review.domains.flatMap(({ operations }) => operations);
 
-    expect(review.operationCount).toBe(233);
-    expect(entries).toHaveLength(233);
-    expect(new Set(entries.map(({ operationId }) => operationId)).size).toBe(233);
+    expect(review.operationCount).toBe(208);
+    expect(entries).toHaveLength(208);
+    expect(new Set(entries.map(({ operationId }) => operationId)).size).toBe(208);
     expect(isSorted(review.domains.map(({ domain }) => domain))).toBe(true);
     for (const domain of review.domains) {
       expect(isSorted(domain.operations.map(({ operationId }) => operationId))).toBe(true);

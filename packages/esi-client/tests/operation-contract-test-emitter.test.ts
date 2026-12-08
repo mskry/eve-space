@@ -76,7 +76,7 @@ describe('generated operation contract tests', () => {
     );
   });
 
-  it('emits the pinned 233-operation suite and compiles and runs it in a staged tree', async () => {
+  it('emits the pinned 208-operation suite and compiles and runs it in a staged tree', async () => {
     const directory = await makeTemporaryDirectory('esi-client-operation-contract-tests-');
     const outputDirectory = join(directory, 'outputs');
     const model = await readNormalizedModel();
@@ -88,7 +88,7 @@ describe('generated operation contract tests', () => {
     ]);
     const generatedPath = join(outputDirectory, 'tests/generated/operation-contracts.test.ts');
     await expect(readFile(generatedPath, 'utf8')).resolves.toContain(
-      "it('accounts for exactly all 233 operations'",
+      "it('accounts for exactly all 208 operations'",
     );
 
     await symlink(

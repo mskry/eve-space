@@ -1,6 +1,6 @@
 # ESI Gateway Cache and Protocol Safeguards
 
-- Live `GetUniverseBloodlines` data can contain nullable `ship_type_id` values that conflict with the SDK 3.1.0 schema. Response validation is disabled only for that operation; do not broaden the exception.
+- All registered operation responses use SDK validation. Static Universe reads retired in the `2026-11-19` contract are served from the committed SDE projection when needed. See the [compatibility review](esi-compatibility-2026-11-19.md).
 - Cacheable ESI resources derive freshness from ESI `Expires` or `Cache-Control` metadata and use their reviewed operation contract only as the fallback when response metadata provides no usable boundary.
 - Preserve conditional requests using ETag or Last-Modified and reuse cached data on `304`.
 - Do not refresh ESI resources before their expiry. Respect `Expires`, `ETag`/`If-None-Match`, and `Last-Modified`; bypassing ESI caching can result in a ban.

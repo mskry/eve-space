@@ -15,7 +15,7 @@ export type {
 } from './options.js';
 
 export const DEFAULT_ESI_BASE_URL: string = 'https://esi.evetech.net';
-export const PINNED_ESI_COMPATIBILITY_DATE: string = '2026-08-18';
+export const PINNED_ESI_COMPATIBILITY_DATE: string = '2026-11-19';
 export const DEFAULT_ESI_LANGUAGE: EsiLanguage = 'en';
 export const DEFAULT_ESI_REQUEST_TIMEOUT_MS: number = 10_000;
 export const MAX_ESI_REQUEST_TIMEOUT_MS: number = 2_147_483_647;
