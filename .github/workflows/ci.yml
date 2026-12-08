@@ -62,7 +62,7 @@ jobs:
             playwright: false
           - name: Modules
             command: pnpm test:modules
-            playwright: true
+            playwright: chromium
           - name: Registry
             command: pnpm test:registry
             playwright: false
@@ -74,7 +74,7 @@ jobs:
             playwright: false
           - name: E2E
             command: pnpm test:e2e
-            playwright: true
+            playwright: chromium firefox
           - name: Packaging
             command: pnpm test:packaging
             playwright: false
@@ -94,9 +94,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright browsers
         if: ${{ matrix.playwright }}
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps ${{ matrix.playwright }}
 
       - name: Run ${{ matrix.name }} checks
         run: ${{ matrix.command }}
